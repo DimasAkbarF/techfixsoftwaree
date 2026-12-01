@@ -34,6 +34,48 @@ export function ContentBlocks({ blocks }: { blocks: ArticleBlock[] }) {
             </ul>
           );
         }
+        if (block.type === "table") {
+          return (
+            <div
+              key={index}
+              className="overflow-x-auto rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)]"
+            >
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+                  <tr>
+                    {block.headers.map((header, hIdx) => (
+                      <th
+                        key={hIdx}
+                        scope="col"
+                        className="px-4 py-3 font-heading text-xs font-bold uppercase tracking-wide text-[var(--color-primary)]"
+                      >
+                        {header}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border)]">
+                  {block.rows.map((row, rIdx) => (
+                    <tr key={rIdx} className="hover:bg-[var(--color-bg)]/60">
+                      {row.map((cell, cIdx) => (
+                        <td
+                          key={cIdx}
+                          className={
+                            cIdx === 0
+                              ? "px-4 py-3 font-semibold text-[var(--color-primary)]"
+                              : "px-4 py-3 text-[var(--color-fg)]"
+                          }
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
         return <p key={index}>{block.text}</p>;
       })}
     </div>

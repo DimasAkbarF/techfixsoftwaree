@@ -2,9 +2,19 @@ export type ArticleBlock =
   | { type: "h2"; text: string }
   | { type: "h3"; text: string }
   | { type: "p"; text: string }
-  | { type: "ul"; items: string[] };
+  | { type: "ul"; items: string[] }
+  | { type: "table"; headers: string[]; rows: string[][] };
 
 const BULLET_PREFIX = /^(?:•|-|\*)\s+/;
+const TABLE_SEPARATOR = /^\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?$/;
+
+function splitTableRow(line: string): string[] {
+  return line
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+}
 const SUBHEADING_COLON_MAX = 54;
 const LEAD_IN_HINTS = /(?:berikut|adalah|seperti|ketika|yaitu|meliputi|antara lain):$/i;
 
@@ -61,6 +71,27 @@ export function parseArticleBlocks(content: string): ArticleBlock[] {
       seenH2 = true;
       index += 1;
       continue;
+    }
+
+    // Dukungan tabel Markdown (| Kolom 1 | Kolom 2 |) menjadi <table> semantik untuk AEO.
+    if (
+      line.includes("|") &&
+      index + 1 < rawLines.length &&
+      TABLE_SEPARATOR.test(rawLines[index + 1].trim())
+    ) {
+      const headers = splitTableRow(line);
+      index += 2; // Lewati baris header dan separator
+      const rows: string[][] = [];
+      while (index < rawLines.length) {
+        const rowLine = rawLines[index].trim();
+        if (!rowLine || !rowLine.includes("|")) break;
+        rows.push(splitTableRow(rowLine));
+        index += 1;
+      }
+      if (headers.length >= 2 && rows.length > 0) {
+        blocks.push({ type: "table", headers, rows });
+        continue;
+      }
     }
 
     // Kelompokkan baris bullet berurutan menjadi satu <ul>.
