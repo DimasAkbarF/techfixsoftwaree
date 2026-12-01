@@ -516,7 +516,10 @@ export default async function Home() {
               </p>
             </div>
             <div className="lg:col-span-7 lg:max-w-xl">
-              <ConsultationForm whatsappConfigured={whatsappConfigured} />
+              <ConsultationForm
+                whatsappConfigured={whatsappConfigured}
+                whatsappNumber={setting?.whatsappNumber ?? null}
+              />
             </div>
           </div>
         </section>

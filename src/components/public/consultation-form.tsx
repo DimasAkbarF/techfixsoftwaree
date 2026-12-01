@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
+import { trackEvent } from "@/components/seo/google-analytics";
 import {
   IconBrandWhatsapp,
   IconLoader2,
@@ -18,6 +19,7 @@ interface ConsultationFormProps {
   serviceId?: string;
   serviceName?: string;
   whatsappConfigured?: boolean;
+  whatsappNumber?: string | null;
   headingAs?: "h2" | "h3";
 }
 
@@ -25,6 +27,7 @@ export function ConsultationForm({
   serviceId,
   serviceName,
   whatsappConfigured = true,
+  whatsappNumber,
   headingAs = "h3",
 }: ConsultationFormProps) {
   const Heading = headingAs;
@@ -76,6 +79,7 @@ export function ConsultationForm({
       }
 
       // Success: Lead saved in DB! Now redirect to WhatsApp
+      trackEvent("lead_form_submit", { service: serviceName || "general" });
       setRedirectUrl(data.data.whatsappUrl);
       window.location.href = data.data.whatsappUrl;
     } catch {
@@ -241,6 +245,27 @@ export function ConsultationForm({
             </>
           )}
         </Button>
+
+        {whatsappConfigured && whatsappNumber && (
+          <a
+            href={`https://wa.me/${whatsappNumber.replace(/\D/g, "").replace(/^0/, "62")}?text=${encodeURIComponent(
+              serviceName
+                ? `Halo TechFixSoftware, saya ingin konsultasi langsung terkait ${serviceName}.`
+                : "Halo TechFixSoftware, saya ingin konsultasi servis software Android."
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              trackEvent("whatsapp_direct_click", {
+                service: serviceName || "general",
+              })
+            }
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5 text-xs font-semibold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-surface)]"
+          >
+            <IconBrandWhatsapp className="h-4 w-4 text-[#16a34a]" />
+            Atau Chat WhatsApp Langsung (1 Klik)
+          </a>
+        )}
 
         <p className="text-center text-[11px] text-[var(--color-muted)] leading-relaxed">
           Kesepakatan harga final dilakukan personal via WhatsApp. Tanpa toko fisik.

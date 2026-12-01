@@ -11,16 +11,17 @@ import { IconArrowRight } from "@tabler/icons-react";
 export const revalidate = 300;
 
 export const metadata: Metadata = pageSeo({
-  title: "Cara Kerja — TechFixSoftware",
+  title: "Cara Kerja Servis Remote — TechFixSoftware",
   description:
-    "Alur servis software Android remote via AnyDesk/USB ke seluruh Indonesia dan tatap muka di Rangkasbitung dalam 4 tahap jelas.",
+    "Alur servis software Android remote via AnyDesk/USB ke seluruh Indonesia dalam 4 tahap transparan: diagnosa WA, kesepakatan biaya, eksekusi, dan uji nyala.",
   path: "/cara-kerja",
 });
 
 const PREPARATION = [
-  { title: "Device", body: "Perangkat Android yang bermasalah." },
-  { title: "Kabel USB", body: "Sesuai konektor device Anda." },
-  { title: "Keluhan", body: "Kapan mulai, apa yang berubah sebelumnya." },
+  { title: "Perangkat Android", body: "HP yang bermasalah dengan baterai diusahakan minimal 40%." },
+  { title: "PC / Laptop Windows", body: "Windows 10/11 64-bit dan aplikasi AnyDesk atau UltraViewer untuk sesi remote." },
+  { title: "Kabel USB Data Original", body: "Kabel berkualitas baik agar koneksi Fastboot/EDL/Odin tidak terputus saat flashing." },
+  { title: "Koneksi Internet & Backup", body: "Internet stabil untuk mengunduh firmware resmi, serta cadangkan data penting bila HP masih bisa diakses." },
 ];
 
 export default function CaraKerjaPage() {

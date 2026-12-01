@@ -35,8 +35,11 @@ const nextConfig: NextConfig = {
       { source: "/how-it-works", destination: "/cara-kerja", permanent: true },
       { source: "/remote-guide", destination: "/cara-kerja", permanent: true },
       { source: "/faq", destination: "/#faq", permanent: true },
-      { source: "/terms", destination: "/tentang", permanent: true },
-      { source: "/disclaimer", destination: "/tentang", permanent: true },
+      { source: "/terms", destination: "/ketentuan", permanent: true },
+      { source: "/privacy", destination: "/privasi", permanent: true },
+      { source: "/privacy-policy", destination: "/privasi", permanent: true },
+      { source: "/contact", destination: "/kontak", permanent: true },
+      { source: "/disclaimer", destination: "/ketentuan", permanent: true },
       { source: "/categories", destination: "/services", permanent: true },
       { source: "/categories/:slug", destination: "/services/:slug", permanent: true },
       {
@@ -65,7 +68,7 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Frame-Options", value: "DENY" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           {
             key: "Strict-Transport-Security",
@@ -79,11 +82,11 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+              "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://www.googletagmanager.com",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://utfs.io https://*.ufs.sh https://*.uploadthing.com",
+              "img-src 'self' data: blob: https://utfs.io https://*.ufs.sh https://*.uploadthing.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com",
               "font-src 'self' data:",
-              "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com https://uploadthing.com https://*.uploadthing.com https://*.ingest.uploadthing.com https://*.ufs.sh",
+              "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com https://uploadthing.com https://*.uploadthing.com https://*.ingest.uploadthing.com https://*.ufs.sh https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
               "frame-ancestors 'none'",
               "object-src 'none'",
               "base-uri 'self'",

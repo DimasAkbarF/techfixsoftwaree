@@ -13,6 +13,7 @@ import { PublicHeader } from "@/components/public/public-header";
 import { PublicFooter } from "@/components/public/public-footer";
 import { ArticleShare } from "@/components/public/article-share";
 import { JsonLd } from "@/components/seo/json-ld";
+import { BRAND_PROFILES } from "@/lib/brands";
 import { breadcrumb, clip, pageSeo, SITE_NAME } from "@/lib/seo";
 import { SITE_AUTHOR, SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
@@ -119,6 +120,11 @@ export default async function ArticleDetailPage({
 
   const relatedServices = pickRelatedServicesForArticle(article, allServices, 2);
   const relatedArticles = pickRelatedArticles(article, allArticles, 3);
+  const articleHaystack = `${article.slug} ${article.title}`.toLowerCase();
+  const matchedBrands = BRAND_PROFILES.filter((brand) =>
+    brand.keywords.slice(0, 4).some((kw) => articleHaystack.includes(kw.toLowerCase()))
+  );
+  const relatedBrands = matchedBrands.length > 0 ? matchedBrands : BRAND_PROFILES.slice(0, 2);
 
   const publishedTime = article.publishedAt ? new Date(article.publishedAt) : null;
   const modifiedTime = new Date(article.updatedAt);
@@ -321,6 +327,20 @@ export default async function ArticleDetailPage({
                     className="font-semibold text-[var(--color-secondary)] hover:underline"
                   >
                     {svc.name}
+                  </Link>
+                ))}
+              </div>
+            )}
+            {relatedBrands.length > 0 && (
+              <div className="flex flex-wrap items-center gap-3 border-t border-[var(--color-border)] pt-3 text-xs">
+                <span className="font-semibold text-[var(--color-muted)]">Spesialis merek:</span>
+                {relatedBrands.map((brand) => (
+                  <Link
+                    key={brand.slug}
+                    href={`/merek/${brand.slug}`}
+                    className="font-semibold text-[var(--color-primary)] hover:underline"
+                  >
+                    Servis {brand.name}
                   </Link>
                 ))}
               </div>

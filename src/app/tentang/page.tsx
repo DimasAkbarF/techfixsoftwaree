@@ -16,9 +16,9 @@ import {
 export const revalidate = 300;
 
 export const metadata: Metadata = pageSeo({
-  title: `Tentang Kami — ${SITE_NAME}`,
+  title: `Tentang Kami & Profil Teknisi — ${SITE_NAME}`,
   description:
-    "Profil TechFixSoftware dan Dimas Akbar: spesialis servis software Android remote se-Indonesia yang transparan dan aman.",
+    "Profil TechFixSoftware dan teknisi Dimas Akbar: spesialis servis software Android remote se-Indonesia (Qualcomm, MediaTek, Samsung Odin, Google Tensor).",
   path: "/tentang",
 });
 
@@ -130,6 +130,31 @@ export default function TentangPage() {
           </div>
         </section>
 
+        {/* Cakupan Chipset & Protokol */}
+        <section className="space-y-4 border-t border-[var(--color-border)] pt-8">
+          <h2 className="font-heading text-xl font-bold text-[var(--color-primary)]">
+            Cakupan Chipset, Protokol, &amp; Transparansi Layanan
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--color-fg)]">
+            Setiap ekosistem Android memiliki arsitektur partisi dan metode pemulihan yang berbeda.
+            Penanganan kami mencakup protokol Qualcomm Snapdragon (Fastboot, EDL 9008, QFIL),
+            MediaTek (BROM/Preloader, SP Flash Tool, VCOM driver), Samsung Exynos &amp; Snapdragon
+            (Download Mode &amp; Odin 4-file), serta Google Tensor (Factory Image &amp; ADB sideload).
+          </p>
+          <p className="text-sm leading-relaxed text-[var(--color-muted)]">
+            Untuk menjaga rasa aman pelanggan, seluruh proses remote dilakukan secara terbuka di
+            layar komputer Anda. Anda dapat meninjau detail perlindungan data pada halaman{" "}
+            <Link href="/privasi" className="font-semibold text-[var(--color-primary)] underline">
+              Kebijakan Privasi
+            </Link>{" "}
+            serta batasan cakupan software vs hardware pada{" "}
+            <Link href="/ketentuan" className="font-semibold text-[var(--color-primary)] underline">
+              Syarat &amp; Ketentuan
+            </Link>
+            .
+          </p>
+        </section>
+
         {/* Cakupan & Tautan */}
         <section className="flex flex-col justify-between gap-6 border-t border-[var(--color-border)] pt-8 md:flex-row md:items-center">
           <div className="max-w-xl space-y-1.5">
@@ -143,10 +168,10 @@ export default function TentangPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="/#konsultasi"
+              href="/kontak"
               className="inline-flex h-11 items-center justify-center gap-1.5 rounded-[12px] bg-[image:var(--cta-gradient)] px-5 text-sm font-bold text-[#041a14] shadow-[var(--cta-shadow)] transition-all hover:brightness-105"
             >
-              Konsultasi sekarang
+              Kontak &amp; Konsultasi
               <IconArrowRight className="h-4 w-4" />
             </Link>
             <Link

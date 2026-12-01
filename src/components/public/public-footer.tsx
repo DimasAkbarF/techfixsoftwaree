@@ -7,11 +7,14 @@ import { getPublicSiteSetting } from "@/lib/public-data";
 const SITE_NAV = [
   { href: "/", label: "Beranda" },
   { href: "/services", label: "Katalog Layanan" },
+  { href: "/kontak", label: "Kontak & Konsultasi" },
   { href: "/diagnosa", label: "Diagnosa Cepat" },
   { href: "/cek-servis", label: "Cek Status Servis" },
   { href: "/articles", label: "Artikel" },
   { href: "/testimonials", label: "Testimoni" },
   { href: "/tentang", label: "Tentang Kami" },
+  { href: "/privasi", label: "Kebijakan Privasi" },
+  { href: "/ketentuan", label: "Syarat & Ketentuan" },
 ];
 
 export async function PublicFooter() {
@@ -89,10 +92,10 @@ export async function PublicFooter() {
             </div>
           </div>
           <Link
-            href="/#konsultasi"
+            href="/kontak"
             className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-[image:var(--cta-gradient)] px-5 text-sm font-bold text-[#041a14] shadow-[var(--cta-shadow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
           >
-            Sampaikan Keluhan
+            Hubungi &amp; Konsultasi
             <IconArrowRight className="h-4 w-4" />
           </Link>
         </div>

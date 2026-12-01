@@ -320,6 +320,7 @@ export default async function BrandSeoPage({
           <ConsultationForm
             serviceName={`Servis Software ${profile.name}`}
             whatsappConfigured={hasWhatsapp}
+            whatsappNumber={setting?.whatsappNumber ?? null}
             headingAs="h2"
           />
         </section>

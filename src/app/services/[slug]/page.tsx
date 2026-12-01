@@ -317,6 +317,7 @@ export default async function ServiceDetailPage({
               serviceId={service.id}
               serviceName={service.name}
               whatsappConfigured={whatsappConfigured}
+              whatsappNumber={siteSetting?.whatsappNumber ?? null}
               headingAs="h2"
             />
           </div>

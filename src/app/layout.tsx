@@ -4,6 +4,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/googl
 import { getPublicSiteSetting } from "@/lib/public-data";
 import { SITE_AUTHOR, SITE_NAME, SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/seo/json-ld";
+import { GoogleAnalytics } from "@/components/seo/google-analytics";
 import { RouteProgress } from "@/components/common/route-progress";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -191,6 +192,13 @@ export default async function RootLayout({
           ],
         },
         ...(phone ? { telephone: phone } : {}),
+        ...(process.env.NEXT_PUBLIC_SAME_AS_URLS
+          ? {
+              sameAs: process.env.NEXT_PUBLIC_SAME_AS_URLS.split(",")
+                .map((u) => u.trim())
+                .filter((u) => u.startsWith("https://")),
+            }
+          : {}),
       },
       {
         "@type": "WebSite",
@@ -221,17 +229,17 @@ export default async function RootLayout({
         "@id": `${SITE_URL}/#navigation`,
         name: [
           "Layanan",
-          "Diagnosa Cepat",
+          "Kontak & Konsultasi",
           "Cara Kerja",
-          "Cek Status Servis",
+          "Diagnosa Cepat",
           "Testimoni",
           "Tentang Kami",
         ],
         url: [
           `${SITE_URL}/services`,
-          `${SITE_URL}/diagnosa`,
+          `${SITE_URL}/kontak`,
           `${SITE_URL}/cara-kerja`,
-          `${SITE_URL}/cek-servis`,
+          `${SITE_URL}/diagnosa`,
           `${SITE_URL}/testimonials`,
           `${SITE_URL}/tentang`,
         ],
@@ -260,6 +268,7 @@ export default async function RootLayout({
         </Suspense>
         <JsonLd data={organization} />
         {children}
+        <GoogleAnalytics />
         <Analytics />
         <SpeedInsights />
       </body>

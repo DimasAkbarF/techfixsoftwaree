@@ -19,9 +19,9 @@ import {
 export const revalidate = 300;
 
 export const metadata: Metadata = pageSeo({
-  title: "Testimoni — TechFixSoftware",
+  title: "Testimoni & Bukti Servis — TechFixSoftware",
   description:
-    "Bukti dokumentasi keberhasilan pengerjaan dan ulasan pelanggan servis software Android yang ditangani oleh TechFixSoftware.",
+    "Dokumentasi bukti keberhasilan servis software Android remote (unbrick, bootloop, custom ROM, root) dan ulasan pelanggan asli TechFixSoftware.",
   path: "/testimonials",
 });
 
@@ -195,8 +195,45 @@ export default async function TestimonialsPublicPage() {
           </div>
         )}
 
+        {/* Ringkasan Standar Dokumentasi */}
+        <section className="mt-12 grid gap-6 border-t border-[var(--color-border)] pt-8 md:grid-cols-3">
+          <div className="space-y-1.5">
+            <h2 className="font-heading text-base font-bold text-[var(--color-primary)]">
+              Dokumentasi Kasus Nyata
+            </h2>
+            <p className="text-sm leading-relaxed text-[var(--color-muted)]">
+              Setiap tangkapan layar merupakan konfirmasi langsung dari pelanggan setelah perangkat
+              kembali menyala normal, selesai instalasi custom ROM, atau berhasil keluar dari
+              kondisi stuck fastboot/bootloop.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="font-heading text-base font-bold text-[var(--color-primary)]">
+              Privasi Pelanggan Dijaga
+            </h2>
+            <p className="text-sm leading-relaxed text-[var(--color-muted)]">
+              Nomor telepon dan informasi pribadi pelanggan tidak dipublikasikan. Seluruh sesi
+              remote berjalan transparan di layar PC pelanggan sesuai{" "}
+              <Link href="/privasi" className="font-semibold text-[var(--color-primary)] underline">
+                Kebijakan Privasi
+              </Link>
+              .
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="font-heading text-base font-bold text-[var(--color-primary)]">
+              Cakupan Perangkat yang Ditangani
+            </h2>
+            <p className="text-sm leading-relaxed text-[var(--color-muted)]">
+              Kasus yang paling sering diselesaikan meliputi Xiaomi/Redmi/POCO, Samsung Galaxy,
+              Infinix/Tecno, Realme/OPPO, serta Google Pixel — baik secara remote se-Indonesia
+              maupun tatap muka sesuai kesepakatan.
+            </p>
+          </div>
+        </section>
+
         {/* Bottom Consultation CTA */}
-        <div className="mt-16 p-8 border border-[var(--color-border)] bg-[var(--color-surface)]/85 rounded-[var(--radius)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="mt-12 p-8 border border-[var(--color-border)] bg-[var(--color-surface)]/85 rounded-[var(--radius)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
             <h2 className="font-heading text-xl font-bold text-[var(--color-primary)]">
               Device Anda Mengalami Masalah Serupa?
@@ -205,10 +242,10 @@ export default async function TestimonialsPublicPage() {
               Konsultasikan sekarang secara langsung ke WhatsApp admin TechFixSoftware. Harga mulai dari Rp50.000.
             </p>
           </div>
-          <Link href="/services">
+          <Link href="/kontak">
             <Button variant="primary" className="gap-2 shrink-0">
               <IconMessageCircle className="w-5 h-5" />
-              <span>Pilih Layanan & Konsultasi</span>
+              <span>Konsultasi Sekarang</span>
             </Button>
           </Link>
         </div>

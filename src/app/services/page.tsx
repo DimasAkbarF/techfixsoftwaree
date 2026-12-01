@@ -6,6 +6,7 @@ import { PublicHeader } from "@/components/public/public-header";
 import { PublicFooter } from "@/components/public/public-footer";
 import { ServiceCatalog } from "./service-catalog";
 import { JsonLd } from "@/components/seo/json-ld";
+import { BRAND_PROFILES } from "@/lib/brands";
 import { breadcrumb, leadParagraph, pageSeo } from "@/lib/seo";
 import { IconArrowRight } from "@tabler/icons-react";
 
@@ -65,6 +66,29 @@ export default async function ServicesCatalogPage() {
         />
 
         <ServiceCatalog services={services} />
+
+        <section className="mt-12 border-t border-[var(--color-border)] pt-8">
+          <div className="mb-4">
+            <h2 className="font-heading text-xl font-bold text-[var(--color-primary)]">
+              Layanan Berdasarkan Merek Android
+            </h2>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">
+              Pilih panduan dan cakupan penanganan software sesuai chipset serta merek perangkat Anda.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {BRAND_PROFILES.map((brand) => (
+              <Link
+                key={brand.slug}
+                href={`/merek/${brand.slug}`}
+                className="group flex items-center justify-between rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-sm font-semibold text-[var(--color-primary)] transition-colors hover:border-[var(--color-accent)]"
+              >
+                <span>{brand.shortName}</span>
+                <IconArrowRight className="h-4 w-4 shrink-0 text-[var(--color-muted)] group-hover:text-[var(--color-accent)]" />
+              </Link>
+            ))}
+          </div>
+        </section>
       </main>
 
       <PublicFooter />

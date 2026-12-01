@@ -18,9 +18,9 @@ export const BRAND_PROFILES: BrandProfile[] = [
     slug: "xiaomi-poco",
     name: "Xiaomi, Redmi & POCO",
     shortName: "Xiaomi / POCO",
-    metaTitle: "Jasa Servis Software Xiaomi, Redmi & POCO — UBL, Unbrick EDL & Custom ROM",
+    metaTitle: "Servis Software Xiaomi & POCO: Unbrick EDL, UBL, ROM",
     metaDescription:
-      "Layanan servis software khusus Xiaomi, Redmi, dan POCO: unbrick EDL 9008, stuck Fastboot, The system has been destroyed, HyperOS/MIUI flashing, UBL, Root Magisk/KernelSU, dan Custom ROM.",
+      "Jasa servis software Xiaomi, Redmi & POCO: unbrick EDL 9008, stuck Fastboot, HyperOS/MIUI flash, UBL, Root Magisk/KernelSU & Custom ROM remote.",
     heroSubtitle:
       "Penanganan bootloop, stuck Fastboot, hardbrick EDL 9008, UBL HyperOS/MIUI, hingga instalasi Custom ROM & Root secara remote atau tatap muka.",
     summaryQuestion: "Apa saja masalah software Xiaomi, Redmi & POCO yang bisa ditangani?",
@@ -66,9 +66,9 @@ export const BRAND_PROFILES: BrandProfile[] = [
     slug: "samsung",
     name: "Samsung Galaxy",
     shortName: "Samsung",
-    metaTitle: "Jasa Servis Software Samsung Galaxy — Flash Odin, Bootloop & FRP",
+    metaTitle: "Servis Software Samsung Galaxy: Flash Odin & Bootloop",
     metaDescription:
-      "Servis software khusus Samsung Galaxy: flashing firmware resmi 4-file via Odin, atasi bootloop/stuck logo, pindah region CSC XID, Root Magisk, dan penanganan FRP.",
+      "Servis software Samsung Galaxy: flashing firmware resmi 4-file via Odin, atasi bootloop One UI, ubah CSC Indonesia (XID), Root Magisk & FRP.",
     heroSubtitle:
       "Flashing firmware resmi Samsung 4-file (Odin), perbaikan bootloop setelah update One UI, pindah CSC Indonesia, hingga Root untuk perangkat Galaxy.",
     summaryQuestion: "Bagaimana penanganan servis software Samsung Galaxy di TechFixSoftware?",
@@ -114,9 +114,9 @@ export const BRAND_PROFILES: BrandProfile[] = [
     slug: "infinix-tecno",
     name: "Infinix, Tecno & itel",
     shortName: "Infinix / Tecno",
-    metaTitle: "Jasa Servis Software Infinix, Tecno & itel — Bootloop, Unbrick BROM & Root",
+    metaTitle: "Servis Software Infinix, Tecno & itel: BROM & Bootloop",
     metaDescription:
-      "Layanan servis software Android khusus Infinix, Tecno, dan itel (Transsion): perbaiki bootloop XOS/HiOS, unbrick MediaTek BROM, flashing stock ROM, dan Root Magisk.",
+      "Servis software Infinix, Tecno & itel: perbaiki bootloop XOS/HiOS, unbrick MediaTek BROM, flashing stock ROM sesuai build number & Root Magisk.",
     heroSubtitle:
       "Perbaikan bootloop XOS/HiOS, unbrick chipset MediaTek (BROM/Preloader), flashing firmware resmi, dan Root Magisk untuk lini Transsion.",
     summaryQuestion: "Apa saja kendala software Infinix, Tecno, dan itel yang sering kami tangani?",
@@ -162,9 +162,9 @@ export const BRAND_PROFILES: BrandProfile[] = [
     slug: "realme-oppo",
     name: "Realme & OPPO",
     shortName: "Realme / OPPO",
-    metaTitle: "Jasa Servis Software Realme & OPPO — Bootloop, Unbrick & Flashing",
+    metaTitle: "Servis Software Realme & OPPO: Bootloop & Recovery",
     metaDescription:
-      "Servis software khusus Realme dan OPPO: atasi bootloop ColorOS/Realme UI, stuck Recovery, unbrick MediaTek/Qualcomm, hingga UBL & Custom ROM pada seri yang mendukung.",
+      "Servis software Realme & OPPO: atasi bootloop ColorOS/Realme UI, stuck Recovery Mode, unbrick MediaTek/Qualcomm & flashing firmware resmi remote.",
     heroSubtitle:
       "Solusi bootloop Realme UI & ColorOS, stuck Recovery Mode, flashing firmware resmi, dan oprek software untuk seri yang mendukung UBL.",
     summaryQuestion: "Layanan software apa yang tersedia untuk perangkat Realme dan OPPO?",
@@ -210,9 +210,9 @@ export const BRAND_PROFILES: BrandProfile[] = [
     slug: "google-pixel",
     name: "Google Pixel",
     shortName: "Google Pixel",
-    metaTitle: "Jasa Servis Software Google Pixel — Root, Custom ROM, Unbrick & Flash",
+    metaTitle: "Servis Software Google Pixel: Root, ROM & Unbrick",
     metaDescription:
-      "Servis software khusus Google Pixel: flashing Factory Image, atasi bootloop/softbrick, Root Magisk/KernelSU, pengaturan Play Integrity, dan instalasi GrapheneOS/LineageOS.",
+      "Servis software Google Pixel: flash Factory Image resmi, atasi bootloop, Root Magisk/KernelSU, Play Integrity & pasang GrapheneOS/LineageOS remote.",
     heroSubtitle:
       "Flashing Factory Image resmi Google, perbaikan bootloop, Root Magisk/KernelSU, serta pemasangan GrapheneOS, LineageOS, atau Custom ROM lainnya.",
     summaryQuestion: "Apa layanan software khusus Google Pixel di TechFixSoftware?",
