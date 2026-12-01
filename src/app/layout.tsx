@@ -225,23 +225,58 @@ export default async function RootLayout({
         ],
       },
       {
-        "@type": "SiteNavigationElement",
+        "@type": "ItemList",
         "@id": `${SITE_URL}/#navigation`,
-        name: [
-          "Layanan",
-          "Kontak & Konsultasi",
-          "Cara Kerja",
-          "Diagnosa Cepat",
-          "Testimoni",
-          "Tentang Kami",
-        ],
-        url: [
-          `${SITE_URL}/services`,
-          `${SITE_URL}/kontak`,
-          `${SITE_URL}/cara-kerja`,
-          `${SITE_URL}/diagnosa`,
-          `${SITE_URL}/testimonials`,
-          `${SITE_URL}/tentang`,
+        name: "Navigasi Utama TechFixSoftware",
+        itemListElement: [
+          {
+            "@type": "SiteNavigationElement",
+            position: 1,
+            name: "Layanan",
+            description:
+              "Katalog jasa servis software Android: root Magisk/KernelSU, unbrick EDL 9008, fix bootloop, custom ROM, UBL, dan flash firmware.",
+            url: `${SITE_URL}/services`,
+          },
+          {
+            "@type": "SiteNavigationElement",
+            position: 2,
+            name: "Kontak",
+            description:
+              "Hubungi TechFixSoftware via WhatsApp atau form konsultasi servis software Android remote se-Indonesia, jam 08.00–22.00 WIB.",
+            url: `${SITE_URL}/kontak`,
+          },
+          {
+            "@type": "SiteNavigationElement",
+            position: 3,
+            name: "Cara Kerja",
+            description:
+              "Alur servis software Android remote via AnyDesk/USB dalam 4 tahap transparan: diagnosa WA, kesepakatan biaya, eksekusi, dan uji nyala.",
+            url: `${SITE_URL}/cara-kerja`,
+          },
+          {
+            "@type": "SiteNavigationElement",
+            position: 4,
+            name: "Tentang Kami",
+            description:
+              "Profil TechFixSoftware dan teknisi Dimas Akbar: spesialis servis software Android remote se-Indonesia (Qualcomm, MediaTek, Samsung, Pixel).",
+            url: `${SITE_URL}/tentang`,
+          },
+          {
+            "@type": "SiteNavigationElement",
+            position: 5,
+            name: "Testimoni",
+            description:
+              "Dokumentasi bukti keberhasilan servis software Android remote (unbrick, bootloop, custom ROM, root) dan ulasan pelanggan asli.",
+            url: `${SITE_URL}/testimonials`,
+          },
+          {
+            "@type": "SiteNavigationElement",
+            position: 6,
+            name: "Diagnosa Cepat",
+            description:
+              "Cek gejala kerusakan software Android dalam 3 klik untuk estimasi tindakan dan risiko data sebelum konsultasi.",
+            url: `${SITE_URL}/diagnosa`,
+          },
         ],
       },
     ],

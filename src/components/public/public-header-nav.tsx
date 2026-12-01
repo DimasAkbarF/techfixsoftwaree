@@ -13,15 +13,19 @@ import {
 import { BrandLogo } from "@/components/brand-logo";
 
 const NAV = [
-  { href: "/", label: "Beranda", key: "beranda" },
   { href: "/services", label: "Layanan", key: "katalog" },
+  { href: "/cara-kerja", label: "Cara Kerja", key: "cara-kerja" },
   { href: "/diagnosa", label: "Diagnosa", key: "diagnosa" },
-  { href: "/cek-servis", label: "Cek Servis", key: "cek-servis" },
   { href: "/articles", label: "Artikel", key: "artikel" },
   { href: "/testimonials", label: "Testimoni", key: "testimoni" },
+  { href: "/tentang", label: "Tentang Kami", key: "tentang" },
 ] as const;
 
-export type PublicNavKey = (typeof NAV)[number]["key"];
+export type PublicNavKey =
+  | (typeof NAV)[number]["key"]
+  | "beranda"
+  | "cek-servis"
+  | "kontak";
 
 type NavService = { name: string; slug: string };
 
@@ -247,7 +251,9 @@ export function PublicHeaderNav({
           )}
 
           <Link
-            href="/#konsultasi"
+            href="/kontak"
+            prefetch={true}
+            aria-current={active === "kontak" ? "page" : undefined}
             className={[
               "ml-2 hidden items-center px-5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 lg:inline-flex",
               !lightInk
@@ -255,7 +261,7 @@ export function PublicHeaderNav({
                 : "h-10 rounded-[12px] border-[1.5px] border-white/90 bg-black/15 text-[15px] font-bold text-white backdrop-blur-sm hover:bg-white/15 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-[#05070b]",
             ].join(" ")}
           >
-            Konsultasi
+            Kontak
           </Link>
         </nav>
 
@@ -361,7 +367,8 @@ export function PublicHeaderNav({
               <Link
                 href="/cara-kerja"
                 onClick={close}
-                className={fullscreenItem(false)}
+                aria-current={active === "cara-kerja" ? "page" : undefined}
+                className={fullscreenItem(active === "cara-kerja")}
               >
                 <span>Cara Kerja</span>
               </Link>
@@ -382,6 +389,15 @@ export function PublicHeaderNav({
                 className={fullscreenItem(active === "testimoni")}
               >
                 <span>Testimoni</span>
+              </Link>
+
+              <Link
+                href="/tentang"
+                onClick={close}
+                aria-current={active === "tentang" ? "page" : undefined}
+                className={fullscreenItem(active === "tentang")}
+              >
+                <span>Tentang Kami</span>
               </Link>
             </div>
           ) : (
@@ -424,11 +440,11 @@ export function PublicHeaderNav({
         {/* Footer bawah overlay */}
         <div className="space-y-3 border-t border-white/15 pt-4">
           <Link
-            href="/#konsultasi"
+            href="/kontak"
             onClick={close}
             className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[image:var(--cta-gradient)] text-sm font-bold text-[#041a14] shadow-[var(--cta-shadow)] transition-all hover:brightness-105"
           >
-            Konsultasi via WhatsApp
+            Kontak &amp; Konsultasi WhatsApp
             <IconArrowRight className="h-4 w-4" />
           </Link>
           <div className="flex items-center justify-between text-xs text-white/60">

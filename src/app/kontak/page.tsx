@@ -45,7 +45,7 @@ export default async function KontakPage() {
 
   return (
     <div className="page-canvas min-h-screen">
-      <PublicHeader />
+      <PublicHeader active="kontak" />
 
       <section className="page-header">
         <div className="relative z-[1] mx-auto max-w-[1200px] px-4 py-10 lg:px-8">
