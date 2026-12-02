@@ -42,9 +42,16 @@ const auth = betterAuth({
 });
 
 async function main() {
-  const email = process.env.INITIAL_ADMIN_EMAIL || "admin@revix.local";
-  const password = process.env.INITIAL_ADMIN_PASSWORD || "supersecretpassword123";
-  const name = process.env.INITIAL_ADMIN_NAME || "Admin TechFixSoftware";
+  const email = process.env.INITIAL_ADMIN_EMAIL?.trim();
+  const password = process.env.INITIAL_ADMIN_PASSWORD?.trim();
+  const name = process.env.INITIAL_ADMIN_NAME?.trim() || "Admin TechFixSoftware";
+
+  if (!email || !password || password.length < 12) {
+    console.error(
+      "INITIAL_ADMIN_EMAIL dan INITIAL_ADMIN_PASSWORD (min. 12 karakter) wajib diset di environment."
+    );
+    process.exit(1);
+  }
 
   console.log(`Menyiapkan akun admin untuk: ${email}`);
 
@@ -67,9 +74,7 @@ async function main() {
       },
     });
 
-    console.log(`Akun admin berhasil dibuat!`);
-    console.log(`Email   : ${email}`);
-    console.log(`Password: ${password}`);
+    console.log(`Akun admin berhasil dibuat untuk: ${email}`);
   } catch (error) {
     console.error("Gagal membuat akun admin:", error);
     process.exit(1);
