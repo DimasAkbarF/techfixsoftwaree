@@ -122,6 +122,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
   const [preName, setPreName] = useState("");
   const [prePhone, setPrePhone] = useState("");
   const [preComplaint, setPreComplaint] = useState("");
+  const [preHoneypot, setPreHoneypot] = useState("");
   const [preFormError, setPreFormError] = useState<string | null>(null);
 
   // State sesi Live CS
@@ -172,6 +173,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
    */
   const resetLiveSession = useCallback((wipeMessages: boolean, noticeText?: string) => {
     try {
+      window.sessionStorage.removeItem(LIVE_TOKEN_KEY);
       window.localStorage.removeItem(LIVE_TOKEN_KEY);
     } catch {
       // Abaikan jika storage diblokir
@@ -326,13 +328,14 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
     );
 
     try {
-      const savedToken = window.localStorage.getItem(LIVE_TOKEN_KEY);
+      window.localStorage.removeItem(LIVE_TOKEN_KEY);
+      const savedToken = window.sessionStorage.getItem(LIVE_TOKEN_KEY);
       if (savedToken && savedToken.length >= 16) {
         setSessionToken(savedToken);
         void syncLiveMessages(savedToken, false);
       }
     } catch {
-      // Abaikan jika localStorage diblokir
+      // Abaikan jika sessionStorage diblokir
     }
 
     return () => {
@@ -470,6 +473,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
           pagePath: typeof window !== "undefined" ? window.location.pathname : undefined,
           botContext: botContextSummary || undefined,
           initialMessage: cleanComplaint,
+          website: preHoneypot || undefined,
         }),
       });
 
@@ -489,7 +493,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
 
       const { token, shortCode, messages: serverMsgs } = payload.data;
       try {
-        window.localStorage.setItem(LIVE_TOKEN_KEY, token);
+        window.sessionStorage.setItem(LIVE_TOKEN_KEY, token);
       } catch {
         // Abaikan jika storage diblokir
       }
@@ -1008,6 +1012,16 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                       className="w-full resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-2.5 text-xs text-[var(--color-fg)] placeholder:text-[var(--color-muted)] focus:border-[var(--color-accent)] focus:outline-none"
                     />
                   </div>
+                  <input
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    value={preHoneypot}
+                    onChange={(e) => setPreHoneypot(e.target.value)}
+                    className="hidden"
+                  />
                 </div>
 
                 {preFormError && (

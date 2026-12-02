@@ -85,7 +85,19 @@ export async function POST(request: NextRequest) {
     pagePath,
     botContext,
     initialMessage,
+    website,
   } = parsed.data;
+
+  // Honeypot anti-bot: jika terisi, tolak diam-diam tanpa membuat sesi atau mengirim notif Telegram
+  if (website && website.trim().length > 0) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: { code: "BOT_DETECTED", message: "Permintaan ditolak." },
+      },
+      { status: 400 }
+    );
+  }
   const cleanName = customerName.trim();
   const cleanPhone = normalizePhone(customerPhone);
   const cleanPath = sanitizePagePath(pagePath);

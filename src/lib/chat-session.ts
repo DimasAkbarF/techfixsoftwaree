@@ -62,6 +62,7 @@ export const startChatSessionSchema = z.object({
     .trim()
     .min(5, "Keluhan minimal 5 karakter")
     .max(600, "Keluhan maksimal 600 karakter"),
+  website: z.string().optional(), // honeypot anti-bot
 });
 
 export const sendCustomerMessageSchema = z.object({
