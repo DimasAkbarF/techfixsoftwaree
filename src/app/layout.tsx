@@ -118,6 +118,8 @@ export default async function RootLayout({
         image: `${SITE_URL}/brand/techfix-software.png`,
         description:
           "Pusat jasa servis software Android remote terpercaya di Indonesia: mengatasi bootloop, hardbrick, stuck logo, flash firmware, root Magisk/KernelSU, custom ROM, unlock bootloader, dan downgrade OS tanpa perlu ke toko fisik.",
+        disambiguatingDescription:
+          "TechFixSoftware (techfixsoftware.web.id) adalah layanan jasa servis software Android jarak jauh (remote) di Indonesia untuk root, unbrick EDL 9008, fix bootloop, dan custom ROM—bukan kanal Telegram atau layanan pembersihan PC Windows.",
         areaServed: [
           { "@type": "Country", "name": "Indonesia" },
           { "@type": "City", "name": "Rangkasbitung" },
@@ -205,6 +207,7 @@ export default async function RootLayout({
         "@id": `${SITE_URL}/#website`,
         url: SITE_URL,
         name: SITE_NAME,
+        alternateName: ["TechFix Software", "TechFix Software Indonesia"],
         inLanguage: "id-ID",
         publisher: { "@id": `${SITE_URL}/#business` },
       },
@@ -212,9 +215,17 @@ export default async function RootLayout({
         "@type": "Person",
         "@id": `${SITE_URL}/#author`,
         name: SITE_AUTHOR.name,
+        url: `${SITE_URL}/tentang`,
         jobTitle: SITE_AUTHOR.role,
         description: SITE_AUTHOR.bio,
         worksFor: { "@id": `${SITE_URL}/#business` },
+        ...(process.env.NEXT_PUBLIC_AUTHOR_SAME_AS_URLS
+          ? {
+              sameAs: process.env.NEXT_PUBLIC_AUTHOR_SAME_AS_URLS.split(",")
+                .map((u) => u.trim())
+                .filter((u) => u.startsWith("https://")),
+            }
+          : {}),
         knowsAbout: [
           "Root Android",
           "Bootloop",

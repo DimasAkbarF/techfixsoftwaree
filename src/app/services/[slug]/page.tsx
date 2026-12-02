@@ -13,12 +13,14 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumb, clip, leadParagraph, pageSeo } from "@/lib/seo";
 import { parseArticleBlocks } from "@/lib/article-blocks";
 import { ContentBlocks } from "@/components/public/content-blocks";
+import { SERVICE_GEO_BLOCKS } from "@/lib/service-geo";
 import { SITE_URL } from "@/lib/site";
 import { ServiceIcon } from "@/components/common/service-icon";
 import { ConsultationForm } from "@/components/public/consultation-form";
 import { PublicHeader } from "@/components/public/public-header";
 import { PublicFooter } from "@/components/public/public-footer";
 import {
+  IconChevronDown,
   IconChevronRight,
   IconAlertTriangle,
   IconUsb,
@@ -130,6 +132,23 @@ export default async function ServiceDetailPage({
     { name: service.name, path: `/services/${service.slug}` },
   ]);
 
+  const geoBlock = SERVICE_GEO_BLOCKS[service.slug];
+  const faqLd =
+    geoBlock && geoBlock.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: geoBlock.faqs.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: item.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <div className="page-canvas min-h-screen">
       <PublicHeader active="katalog" />
@@ -157,7 +176,7 @@ export default async function ServiceDetailPage({
                 {service.category}
               </span>
               <h1 className="mt-1 font-heading text-2xl font-bold tracking-tight text-white md:text-3xl">
-                {service.name}
+                {geoBlock?.h1Title ?? service.name}
               </h1>
             </div>
           </div>
@@ -167,6 +186,7 @@ export default async function ServiceDetailPage({
       <main id="main" className="max-w-[1200px] mx-auto px-4 py-8">
         <JsonLd data={serviceLd} />
         <JsonLd data={breadcrumbLd} />
+        {faqLd && <JsonLd data={faqLd} />}
 
         {/* Split 8 / 4 Layout (DESIGN.md §6) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -176,6 +196,12 @@ export default async function ServiceDetailPage({
               <p className="text-base text-[var(--color-muted)] leading-relaxed mt-4">
                 {lead}
               </p>
+
+              {geoBlock && (
+                <p className="mt-4 rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)]/85 p-4 text-sm leading-relaxed text-[var(--color-fg)]">
+                  {geoBlock.quickSummary}
+                </p>
+              )}
 
               {/* Ringkasan fakta terstruktur untuk pembaca, Google, dan Answer Engine */}
               <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-[var(--color-border)] pt-4 text-xs sm:grid-cols-3">
@@ -243,6 +269,69 @@ export default async function ServiceDetailPage({
             {detailBlocks.length > 0 && (
               <section className="border border-[var(--color-border)] bg-[var(--color-surface)]/85 p-6 rounded-[var(--radius)]">
                 <ContentBlocks blocks={detailBlocks} />
+              </section>
+            )}
+
+            {/* Tabel perbandingan metode untuk Answer Engine & kejelasan teknis */}
+            {geoBlock?.comparisonTable && (
+              <section className="space-y-3">
+                <div>
+                  <h2 className="font-heading text-base font-bold text-[var(--color-primary)]">
+                    {geoBlock.comparisonTable.title}
+                  </h2>
+                  <p className="mt-1 text-xs text-[var(--color-muted)]">
+                    {geoBlock.comparisonTable.caption}
+                  </p>
+                </div>
+                <div className="overflow-x-auto rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)]/85">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg)]/60 text-[var(--color-primary)]">
+                        {geoBlock.comparisonTable.columns.map((col) => (
+                          <th key={col} scope="col" className="px-4 py-3 font-semibold">
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--color-border)] text-[var(--color-fg)]">
+                      {geoBlock.comparisonTable.rows.map((row) => (
+                        <tr key={row[0]}>
+                          {row.map((cell, idx) => (
+                            <td
+                              key={`${row[0]}-${idx}`}
+                              className={idx === 0 ? "px-4 py-3 font-semibold text-[var(--color-primary)]" : "px-4 py-3"}
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {/* Pertanyaan Umum khusus layanan (selaras 1:1 dengan JSON-LD FAQPage) */}
+            {geoBlock && geoBlock.faqs.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="font-heading text-base font-bold text-[var(--color-primary)]">
+                  Pertanyaan Umum {service.name}
+                </h2>
+                <div className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+                  {geoBlock.faqs.map((item) => (
+                    <details key={item.question} className="group py-3.5">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-[var(--color-primary)]">
+                        <span>{item.question}</span>
+                        <IconChevronDown className="h-4 w-4 shrink-0 text-[var(--color-muted)] transition-transform group-open:rotate-180" />
+                      </summary>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
+                        {item.answer}
+                      </p>
+                    </details>
+                  ))}
+                </div>
               </section>
             )}
 
