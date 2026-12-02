@@ -192,3 +192,54 @@ model Verification {
 
   @@map("verification")
 }
+
+enum ChatMode {
+  BOT
+  LIVE_CS
+}
+
+enum ChatSessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum ChatSender {
+  CUSTOMER
+  BOT
+  CS
+  SYSTEM
+}
+
+model ChatSession {
+  id               String            @id @default(cuid())
+  token            String            @unique
+  shortCode        String            @unique
+  customerName     String            @default("Pengunjung")
+  customerPhone    String?
+  pagePath         String?
+  mode             ChatMode          @default(LIVE_CS)
+  status           ChatSessionStatus @default(OPEN)
+  unreadByAdmin    Int               @default(0)
+  adminTypingUntil DateTime?
+  lastMessageAt    DateTime          @default(now())
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  messages      ChatMessage[]
+
+  @@index([status, lastMessageAt])
+  @@index([lastMessageAt])
+}
+
+model ChatMessage {
+  id            String      @id @default(cuid())
+  sessionId     String
+  session       ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender        ChatSender
+  text          String
+  telegramMsgId Int?
+  createdAt     DateTime    @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([telegramMsgId])
+}
