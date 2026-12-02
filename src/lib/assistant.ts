@@ -12,6 +12,7 @@ export interface AssistantReply {
   whatsappUrl?: string;
   whatsappLabel?: string;
   suggestions?: string[];
+  offerLiveCs?: boolean;
 }
 
 export interface AssistantService {
@@ -643,7 +644,7 @@ export function replyFromKnowledge(
   if (/\b(wa|whatsapp|admin|cs|hubungi|kontak|konsultasi|order|pesan|servis|service)\b/.test(norm)) {
     return {
       messages: [
-        "Baik, Anda bisa langsung terhubung dengan admin TechFixSoftware via WhatsApp. Cukup sebutkan tipe HP Android dan keluhannya untuk cek penanganan serta estimasi biaya.",
+        "Baik, Anda bisa langsung chat dengan CS TechFixSoftware langsung di jendela ini (tab Live CS) atau lewat WhatsApp. Cukup sebutkan tipe HP Android dan keluhannya.",
       ],
       links: [{ label: "Lihat Semua Layanan", href: "/services" }, ...waFallbackLink],
       whatsappUrl: buildWhatsappUrl(
@@ -652,6 +653,7 @@ export function replyFromKnowledge(
       ),
       whatsappLabel: "Chat Admin via WhatsApp",
       suggestions: ["Biaya servis mulai berapa?", "Cara servis remote gimana?"],
+      offerLiveCs: true,
     };
   }
 
@@ -659,7 +661,7 @@ export function replyFromKnowledge(
   return {
     messages: [
       pickConfusedMessage(query),
-      "Coba pilih salah satu topik di bawah, atau langsung chat admin via WhatsApp biar dibantu langsung ya!",
+      "Coba pilih salah satu topik di bawah, atau langsung sambungkan ke Live CS di sini biar dibantu admin!",
     ],
     links: [
       { label: "Katalog Layanan", href: "/services" },
@@ -672,5 +674,6 @@ export function replyFromKnowledge(
     ),
     whatsappLabel: "Tanya Admin via WhatsApp",
     suggestions: DEFAULT_QUICK_PROMPTS,
+    offerLiveCs: true,
   };
 }
