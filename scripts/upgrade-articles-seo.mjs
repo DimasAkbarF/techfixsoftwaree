@@ -13,7 +13,7 @@ const META_TITLE_UPDATES = {
   "jasa-unbrick-poco-x3-pro-f5-redmi-note-12-edl-9008":
     "Jasa Unbrick POCO & Redmi EDL 9008 Remote — TechFix",
   "jasa-pasang-custom-rom-android-online-terpercaya":
-    "Jasa Pasang Custom ROM Android Online — TechFixSoftware",
+    "Panduan Jasa Pasang Custom ROM Android Remote — TechFix",
   "jasa-root-android-remote-magisk-kernelsu":
     "Jasa Root Android Remote Magisk & KernelSU — TechFix",
   "soft-brick-vs-hard-brick-perbedaan-dan-solusi":
