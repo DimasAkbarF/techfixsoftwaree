@@ -6,6 +6,7 @@ import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
 const trackRateLimit = createRateLimiter({
   windowMs: 60 * 1000,
   max: 15,
+  prefix: "tfs_rl:track",
 });
 
 const trackSchema = z.object({
@@ -23,7 +24,7 @@ const trackSchema = z.object({
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request.headers);
-  const limit = trackRateLimit(`track:${ip}`);
+  const limit = await trackRateLimit(`track:${ip}`);
   if (!limit.allowed) {
     return NextResponse.json(
       {

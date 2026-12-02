@@ -22,11 +22,12 @@ const assistantSchema = z.object({
 const checkAssistantRateLimit = createRateLimiter({
   windowMs: 60_000,
   max: 30,
+  prefix: "tfs_rl:assistant",
 });
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request.headers);
-  const limit = checkAssistantRateLimit(ip);
+  const limit = await checkAssistantRateLimit(ip);
 
   if (!limit.allowed) {
     return NextResponse.json(

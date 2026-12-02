@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 const checkLeadRateLimit = createRateLimiter({
   windowMs: 10 * 60_000, // 10 menit
   max: 5,
+  prefix: "tfs_rl:leads",
 });
 
 const leadSchema = z.object({
@@ -36,7 +37,7 @@ const leadSchema = z.object({
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request.headers);
-  const limit = checkLeadRateLimit(ip);
+  const limit = await checkLeadRateLimit(ip);
   if (!limit.allowed) {
     return NextResponse.json(
       {

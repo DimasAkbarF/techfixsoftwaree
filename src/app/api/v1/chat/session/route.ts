@@ -18,6 +18,7 @@ export const dynamic = "force-dynamic";
 const checkSessionRateLimit = createRateLimiter({
   windowMs: 10 * 60_000,
   max: 8,
+  prefix: "tfs_rl:chat_session",
 });
 
 async function createUniqueShortCode(): Promise<string> {
@@ -34,7 +35,7 @@ async function createUniqueShortCode(): Promise<string> {
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request.headers);
-  const limit = checkSessionRateLimit(ip);
+  const limit = await checkSessionRateLimit(ip);
   if (!limit.allowed) {
     return NextResponse.json(
       {

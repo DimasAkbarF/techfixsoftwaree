@@ -1,4 +1,5 @@
-// shortcut: in-memory rate limit di-reset saat cold start serverless; upgrade ke Redis/Upstash bila traffic tinggi.
+import { Ratelimit } from "@upstash/ratelimit";
+import { redis } from "@/lib/redis";
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -13,18 +14,34 @@ export function getClientIp(headers: Headers): string {
   );
 }
 
+/**
+ * Rate limiter hybrid: memakai Upstash Redis (sliding window) di production/Vercel
+ * dan otomatis fallback ke in-memory Map bila Redis belum dikonfigurasi atau gagal dihubungi.
+ */
 export function createRateLimiter({
   windowMs,
   max,
   maxKeys = 500,
+  prefix = "tfs_rl",
 }: {
   windowMs: number;
   max: number;
   maxKeys?: number;
+  prefix?: string;
 }) {
   const buckets = new Map<string, { count: number; resetAt: number }>();
+  const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
 
-  return function check(key: string, now = Date.now()): RateLimitResult {
+  const upstashLimiter = redis
+    ? new Ratelimit({
+        redis,
+        limiter: Ratelimit.slidingWindow(max, `${windowSec} s`),
+        prefix: `${prefix}:${max}:${windowSec}s`,
+        analytics: false,
+      })
+    : null;
+
+  function checkInMemory(key: string, now = Date.now()): RateLimitResult {
     if (buckets.size > maxKeys) {
       for (const [k, entry] of buckets) {
         if (entry.resetAt <= now) buckets.delete(k);
@@ -46,5 +63,24 @@ export function createRateLimiter({
 
     current.count += 1;
     return { allowed: true, retryAfterSec: 0 };
+  }
+
+  return async function check(key: string, now = Date.now()): Promise<RateLimitResult> {
+    if (upstashLimiter) {
+      try {
+        const res = await upstashLimiter.limit(key);
+        if (!res.success) {
+          return {
+            allowed: false,
+            retryAfterSec: Math.max(1, Math.ceil((res.reset - Date.now()) / 1000)),
+          };
+        }
+        return { allowed: true, retryAfterSec: 0 };
+      } catch (error) {
+        console.error("Upstash rate limit error, fallback ke in-memory:", error);
+      }
+    }
+
+    return checkInMemory(key, now);
   };
 }

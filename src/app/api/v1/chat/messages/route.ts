@@ -19,16 +19,18 @@ const NO_STORE_HEADERS = {
 const checkReadRateLimit = createRateLimiter({
   windowMs: 60_000,
   max: 90,
+  prefix: "tfs_rl:chat_read",
 });
 
 const checkSendRateLimit = createRateLimiter({
   windowMs: 60_000,
   max: 20,
+  prefix: "tfs_rl:chat_send",
 });
 
 export async function GET(request: NextRequest) {
   const ip = getClientIp(request.headers);
-  const limit = checkReadRateLimit(ip);
+  const limit = await checkReadRateLimit(ip);
   if (!limit.allowed) {
     return NextResponse.json(
       {
@@ -157,7 +159,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request.headers);
-  const limit = checkSendRateLimit(ip);
+  const limit = await checkSendRateLimit(ip);
   if (!limit.allowed) {
     return NextResponse.json(
       {
