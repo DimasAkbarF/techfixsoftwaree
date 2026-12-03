@@ -16,7 +16,7 @@
   "dependencies": {
     "@neon/config": "^1.14.8",
     "@prisma/client": "^6.19.3",
-    "@tabler/icons-react": "^3.52.0",
+    "@tabler/icons-react": "^3.54.0",
     "@uploadthing/react": "^7.3.3",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
