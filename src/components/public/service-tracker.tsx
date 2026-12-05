@@ -19,17 +19,21 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-type LeadStatusValue = "NEW" | "CONTACTED" | "SCHEDULED" | "DONE" | "CANCELLED";
+type LeadStatusValue = "INQUIRY" | "NEW" | "CONTACTED" | "SCHEDULED" | "DONE" | "CANCELLED";
 
 interface TrackedLead {
   ticketCode: string;
   deviceType: string;
   serviceName: string;
   serviceSlug: string | null;
+  serviceMode?: "REMOTE" | "OFFLINE";
   status: LeadStatusValue;
   createdAt: string;
   contactedAt: string | null;
   nextFollowUpAt: string | null;
+  completedAt?: string | null;
+  warrantyDays?: number | null;
+  warrantyUntil?: string | null;
   updatedAt: string;
   activities: Array<{
     id: string;
@@ -67,6 +71,7 @@ const TIMELINE_STEPS: Array<{
 ];
 
 const STATUS_INDEX: Record<Exclude<LeadStatusValue, "CANCELLED">, number> = {
+  INQUIRY: 0,
   NEW: 0,
   CONTACTED: 1,
   SCHEDULED: 2,
@@ -242,6 +247,11 @@ export function ServiceTracker({ whatsappNumber }: { whatsappNumber?: string | n
                     {result.serviceName}
                   </span>
                 )}
+                {result.serviceMode && (
+                  <span className="ml-2 inline-flex items-center rounded-full border border-[var(--color-border)] bg-[#F9FAFB] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--color-primary)]">
+                    {result.serviceMode === "OFFLINE" ? "Offline (Perjanjian)" : "Remote (AnyDesk/USB)"}
+                  </span>
+                )}
               </p>
             </div>
 
@@ -306,6 +316,48 @@ export function ServiceTracker({ whatsappNumber }: { whatsappNumber?: string | n
                 );
               })}
             </ol>
+          )}
+
+          {result.status === "DONE" && result.warrantyUntil && (
+            (() => {
+              const untilDate = new Date(result.warrantyUntil);
+              const isWarrantyActive = !Number.isNaN(untilDate.getTime()) && untilDate.getTime() >= Date.now();
+              return (
+                <div
+                  className={`flex items-start gap-3 rounded-[var(--radius)] border p-4 text-xs ${
+                    isWarrantyActive
+                      ? "border-emerald-200 bg-emerald-50/70 text-emerald-950"
+                      : "border-[var(--color-border)] bg-[#F9FAFB] text-[var(--color-muted)]"
+                  }`}
+                >
+                  <IconShieldCheck
+                    className={`mt-0.5 h-5 w-5 shrink-0 ${
+                      isWarrantyActive ? "text-emerald-700" : "text-[var(--color-muted)]"
+                    }`}
+                  />
+                  <div>
+                    <p className="font-semibold">
+                      {isWarrantyActive
+                        ? `Garansi Software Aktif s/d ${untilDate.toLocaleDateString("id-ID", {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })}`
+                        : `Masa Garansi Software Berakhir (${untilDate.toLocaleDateString("id-ID", {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })})`}
+                    </p>
+                    <p className="mt-0.5 opacity-85">
+                      {result.warrantyDays
+                        ? `Durasi garansi ${result.warrantyDays} hari sejak pengerjaan selesai.`
+                        : "Tunjukkan kode tiket ini ke teknisi via WhatsApp bila ada kendala software terkait."}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()
           )}
 
           {result.activities.length > 0 && (
