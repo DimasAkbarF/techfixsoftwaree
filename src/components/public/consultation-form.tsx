@@ -3,7 +3,6 @@
 import * as React from "react";
 import { Alert } from "@/components/ui/alert";
 import { trackEvent } from "@/components/seo/google-analytics";
-import { TrackedWaLink } from "@/components/seo/tracked-wa-link";
 import {
   IconBrandWhatsapp,
   IconLoader2,
@@ -25,7 +24,6 @@ export function ConsultationForm({
   serviceId,
   serviceName,
   whatsappConfigured = true,
-  whatsappNumber,
   headingAs = "h3",
   variant = "light",
 }: ConsultationFormProps) {
@@ -277,32 +275,6 @@ export function ConsultationForm({
             </>
           )}
         </button>
-
-        {whatsappConfigured && whatsappNumber && (
-          <TrackedWaLink
-            href={`https://wa.me/${whatsappNumber.replace(/\D/g, "").replace(/^0/, "62")}?text=${encodeURIComponent(
-              serviceName
-                ? `Halo TechFixSoftware, saya ingin konsultasi langsung terkait ${serviceName}.`
-                : "Halo TechFixSoftware, saya ingin konsultasi servis software Android."
-            )}`}
-            source="consultation_form_direct"
-            label={serviceName || "general"}
-            complaintHint={
-              serviceName
-                ? `Klik Chat WA 1-Klik pada layanan: ${serviceName}`
-                : "Klik Chat WA 1-Klik di form konsultasi"
-            }
-            className={[
-              "mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors",
-              isDark
-                ? "border-white/25 bg-transparent text-white hover:bg-white/10"
-                : "border-[#CBD5E1] bg-white text-[#0B1220] hover:border-[#0F766E] hover:text-[#0F766E]",
-            ].join(" ")}
-          >
-            <IconBrandWhatsapp className="h-4 w-4 text-[#22C55E]" />
-            <span>Atau Chat WhatsApp Langsung (1 Klik)</span>
-          </TrackedWaLink>
-        )}
 
         <p className={`text-center text-[11px] leading-relaxed ${isDark ? "text-white/60" : "text-[#5B6576]"}`}>
           Kesepakatan harga final dilakukan personal via WhatsApp. Tanpa toko fisik.
