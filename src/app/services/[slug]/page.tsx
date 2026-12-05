@@ -42,12 +42,14 @@ export async function generateStaticParams() {
 const SERVICE_SEO_TITLES: Record<string, string> = {
   "root-android": "Jasa Root Android Remote (Magisk/KernelSU) — TechFixSoftware",
   unbrick: "Jasa Unbrick Android EDL 9008 & Mati Total — TechFixSoftware",
-  "custom-rom": "Jasa Pasang Custom ROM Android Online — TechFixSoftware",
+  "custom-rom": "Jasa Pasang Custom ROM Remote Mulai Rp50rb — TechFix",
   "fix-bootloop": "Jasa Fix Bootloop & Stuck Logo Android — TechFixSoftware",
   "unlock-bootloader": "Jasa Unlock Bootloader (UBL) Android — TechFixSoftware",
   "flash-firmware": "Jasa Flash Firmware Android Resmi Remote — TechFixSoftware",
   recovery: "Jasa Pasang TWRP & OrangeFox Android — TechFixSoftware",
   "software-repair": "Jasa Perbaikan Software Android Remote — TechFixSoftware",
+  "bypass-frp": "Jasa Bypass FRP Akun Google Android Remote — TechFix",
+  "downgrade-android": "Jasa Downgrade Android Remote & Cek ARB — TechFix",
 };
 
 // Tanpa ini semua halaman layanan mewarisi title/description root yang sama.

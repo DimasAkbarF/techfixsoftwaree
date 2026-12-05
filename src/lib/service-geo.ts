@@ -78,4 +78,82 @@ export const SERVICE_GEO_BLOCKS: Record<string, ServiceGeoBlock> = {
       },
     ],
   },
+  "bypass-frp": {
+    h1Title: "Jasa Bypass FRP Akun Google Android Remote (Mulai Rp50.000)",
+    quickSummary:
+      "TechFixSoftware melayani jasa bypass FRP (Factory Reset Protection) Android secara remote se-Indonesia mulai Rp50.000 via AnyDesk atau UltraViewer. Layanan ini dikhususkan bagi pemilik sah perangkat yang lupa akun Google setelah reset (Xiaomi, Samsung, Realme, OPPO, Vivo, Infinix) dengan verifikasi kepemilikan di awal.",
+    comparisonTable: {
+      title: "Cakupan & Metode Bypass FRP Remote per Merek",
+      caption:
+        "Ringkasan jalur penanganan bypass FRP jarak jauh sesuai chipset dan tingkat keamanan perangkat.",
+      columns: ["Merek / Chipset", "Jalur Remote", "Syarat Utama", "Estimasi Waktu"],
+      rows: [
+        ["Xiaomi / Redmi / POCO", "Fastboot / Sideload / EDL", "Bukti kepemilikan + PC Windows", "15–45 menit"],
+        ["Samsung Galaxy", "MTP / Download Mode (Odin)", "Bukti kepemilikan + PC Windows", "15–30 menit"],
+        ["Infinix / Tecno / Realme (MTK)", "BROM / Preloader Mode", "Bukti kepemilikan + Driver VCOM", "15–30 menit"],
+        ["OPPO / Vivo (Qualcomm/MTK)", "EDL / BROM / Auth Server", "Cek patch keamanan dulu via WA", "20–45 menit"],
+      ],
+    },
+    faqs: [
+      {
+        question: "Apakah jasa bypass FRP bisa dikerjakan secara remote tanpa ke toko?",
+        answer:
+          "Ya. Anda cukup menyiapkan PC atau laptop Windows, kabel data USB, dan aplikasi AnyDesk atau UltraViewer. Teknisi TechFixSoftware akan menangani pembukaan kunci FRP langsung di layar komputer Anda secara transparan.",
+      },
+      {
+        question: "Apa syarat verifikasi untuk menggunakan jasa bypass FRP?",
+        answer:
+          "Kami hanya menangani perangkat milik sah pemiliknya. Sebelum pengerjaan, pelanggan diminta menunjukkan bukti kepemilikan wajar seperti foto dus/IMEI, nota pembelian, atau konfirmasi kepemilikan via WhatsApp.",
+      },
+      {
+        question: "Berapa biaya jasa bypass FRP Android remote?",
+        answer:
+          "Biaya mulai dari Rp50.000 tergantung merek HP, chipset, dan versi patch keamanan Android. Nominal final selalu disepakati di muka via WhatsApp sebelum proses dimulai.",
+      },
+      {
+        question: "Apakah setelah bypass FRP HP bisa login akun Google baru?",
+        answer:
+          "Bisa. Setelah kunci FRP berhasil dibuka dan masuk ke layar utama, perangkat kembali bersih seperti baru dan dapat langsung dipakai login menggunakan akun Google pribadi Anda yang baru.",
+      },
+    ],
+  },
+  "downgrade-android": {
+    h1Title: "Jasa Downgrade Android Remote & Cek Anti-Rollback (ARB)",
+    quickSummary:
+      "TechFixSoftware menyediakan jasa downgrade versi Android secara remote se-Indonesia mulai Rp50.000 via AnyDesk atau UltraViewer. Sebelum flashing firmware versi lebih lama (HyperOS ke MIUI, Android 15 ke 14, atau One UI), teknisi wajib memeriksa status Anti-Rollback (ARB) dan binary bootloader agar HP aman dari hard brick.",
+    comparisonTable: {
+      title: "Aturan Keamanan Downgrade per Merek Android",
+      caption:
+        "Tidak semua perangkat bisa diturunkan versinya secara bebas; teknisi memverifikasi batas keamanan pabrik terlebih dahulu.",
+      columns: ["Merek", "Pemeriksaan Wajib", "Status Data", "Estimasi Biaya"],
+      rows: [
+        ["Xiaomi / Redmi / POCO", "Cek Anti-Rollback (ARB) & status UBL", "Clean flash (hapus data)", "Mulai Rp50.000"],
+        ["Samsung Galaxy", "Cek nomor Binary / Bit bootloader (Odin)", "Clean flash (hapus data)", "Mulai Rp50.000"],
+        ["Google Pixel / OnePlus", "Cek status UBL & Anti-Rollback slot A/B", "Clean flash (hapus data)", "Mulai Rp50.000"],
+        ["Infinix / Realme / OPPO", "Cek kecocokan build firmware resmi", "Clean flash (hapus data)", "Mulai Rp50.000"],
+      ],
+    },
+    faqs: [
+      {
+        question: "Apakah downgrade versi Android bisa menyebabkan hard brick?",
+        answer:
+          "Bisa jika dilakukan tanpa mengecek Anti-Rollback (ARB) pada Xiaomi atau nomor binary pada Samsung. Di TechFixSoftware, teknisi selalu memverifikasi keamanan ARB/binary dan kecocokan firmware resmi sebelum mengeksekusi flashing.",
+      },
+      {
+        question: "Apakah data HP akan terhapus saat proses downgrade Android?",
+        answer:
+          "Ya. Downgrade versi OS membutuhkan clean flash agar sistem tidak mengalami bootloop atau error aplikasi. Pastikan Anda sudah mencadangkan foto, kontak, dan chat WhatsApp sebelum sesi remote dimulai.",
+      },
+      {
+        question: "Berapa biaya jasa downgrade HP Android secara remote?",
+        answer:
+          "Biaya mulai dari Rp50.000 tergantung merek perangkat dan kebutuhan unlock bootloader atau auth flashing. Harga pasti dikonfirmasi di awal via konsultasi WhatsApp.",
+      },
+      {
+        question: "Apakah semua seri HP Samsung bisa di-downgrade?",
+        answer:
+          "Samsung hanya bisa di-downgrade ke firmware yang memiliki nomor binary (Bit/SW REV) yang sama atau lebih tinggi. Teknisi akan mengecek nomor build HP Anda secara gratis di awal sebelum menentukan apakah downgrade memungkinkan.",
+      },
+    ],
+  },
 };

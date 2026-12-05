@@ -19,7 +19,10 @@ export function trackEvent(
   params?: Record<string, string | number | boolean | undefined>
 ) {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;
-  window.gtag("event", eventName, params ?? {});
+  window.gtag("event", eventName, {
+    page_path: window.location.pathname,
+    ...params,
+  });
 }
 
 export function GoogleAnalytics() {

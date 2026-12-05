@@ -104,6 +104,17 @@ export default function TentangPage() {
               penanganan software Android harian — meliputi perangkat Qualcomm Snapdragon (Fastboot,
               EDL 9008), MediaTek (BROM/Preloader), Samsung (Odin), dan Google Tensor.
             </p>
+            <p className="pt-1">
+              <a
+                href="https://dimasakbar.xyz/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-secondary)] hover:underline"
+              >
+                <span>Lihat profil &amp; portofolio Dimas Akbar</span>
+                <IconArrowRight className="h-4 w-4" />
+              </a>
+            </p>
           </div>
         </section>
 

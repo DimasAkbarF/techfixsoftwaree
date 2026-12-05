@@ -194,6 +194,44 @@ const services = [
       "Catatan kronologi kemunculan error."
     ],
   },
+  {
+    slug: "bypass-frp",
+    name: "Bypass FRP Akun Google",
+    category: "Repair & Pemulihan",
+    icon: "IconShieldCheck",
+    sortOrder: 9,
+    description: "Layanan Jasa Bypass FRP (Factory Reset Protection) Akun Google di TechFixSoftware membantu pemilik sah perangkat Android yang terkunci di layar verifikasi akun Google setelah melakukan factory reset karena lupa email atau sandi lama. Seluruh proses dilakukan secara remote via AnyDesk/UltraViewer di hadapan Anda dengan syarat verifikasi kepemilikan perangkat.\n\n## Syarat Kepemilikan Perangkat\n- Layanan hanya menerima perangkat milik pribadi yang sah (bukan HP temuan atau hasil curian).\n- Pemilik wajib melampirkan bukti kepemilikan wajar sebelum eksekusi (foto dus/IMEI, nota pembelian, atau verifikasi singkat via WhatsApp).\n\n## Penyebab Umum\n- Melakukan factory reset lewat Recovery Mode tanpa menghapus akun Google terlebih dahulu.\n- Lupa kata sandi atau alamat email Gmail lama yang terhubung di perangkat.\n- Membeli perangkat bekas dari keluarga/rekan namun akun Google sebelumnya belum dikeluarkan.\n\n## Perangkat yang Didukung\n- Xiaomi / Redmi / POCO (MIUI & HyperOS)\n- Samsung Galaxy (Android 11–15 / One UI)\n- Realme, OPPO, Vivo, iQOO\n- Infinix, Tecno, Itel (MediaTek & Unisoc)\n- Estimasi waktu: 15 – 45 Menit via Remote AnyDesk / UltraViewer\n\n## Proses Pengerjaan\n- Konsultasi via WhatsApp dengan info merek, tipe HP, versi Android/patch keamanan, dan verifikasi kepemilikan.\n- Teknisi memastikan metode remote yang paling aman dan mengonfirmasi estimasi biaya di muka.\n- Koneksi remote via PC Windows dan kabel USB; seluruh tahapan dipantau langsung di layar Anda.\n- Pengujian masuk menu utama dan login akun Google baru sebelum serah terima.",
+    symptoms: [
+      "HP tertahan di layar 'Verifikasi akun Anda' setelah reset pabrik.",
+      "Lupa email atau password Google lama yang pernah terpasang di perangkat.",
+      "Tidak bisa melewati layar penyiapan awal (Setup Wizard) meski sudah terhubung Wi-Fi."
+    ],
+    preparation: [
+      "Bukti kepemilikan perangkat yang sah (dus/IMEI/nota atau konfirmasi pemilik).",
+      "PC atau laptop berbasis Windows dengan koneksi internet stabil.",
+      "Kabel data USB original atau berkualitas baik.",
+      "Baterai perangkat terisi minimal 50%."
+    ],
+  },
+  {
+    slug: "downgrade-android",
+    name: "Downgrade Android",
+    category: "Firmware & OS",
+    icon: "IconHistory",
+    sortOrder: 10,
+    description: "Layanan Jasa Downgrade Android Remote di TechFixSoftware membantu menurunkan versi sistem operasi (seperti HyperOS ke MIUI, Android 15 ke 14, atau One UI terbaru ke versi stabil sebelumnya) secara aman setelah melakukan pengecekan Anti-Rollback (ARB) dan versi binary bootloader agar perangkat terhindar dari hard brick.\n\n## Penyebab Umum\n- Performa HP menurun, lag, cepat panas, atau baterai boros setelah pembaruan OTA terbaru.\n- Bug sistem atau aplikasi kerja/game tidak kompatibel dengan versi Android terbaru.\n- Kebutuhan kembali ke firmware pabrik versi stabil sebelumnya.\n\n## Cek Keamanan Anti-Rollback (ARB) & Binary\n- Xiaomi/POCO/Redmi: pengecekan indeks ARB (`fastboot getvar anti`) sebelum flashing.\n- Samsung Galaxy: pengecekan nomor binary (SW REV / Bit) karena downgrade lintas binary yang lebih rendah tidak dimungkinkan di bootloader Samsung.\n- Jika perangkat tidak aman di-downgrade karena batasan hardware/binary, teknisi akan menyampaikan secara jujur sebelum eksekusi.\n\n## Proses Pengerjaan\n- Konsultasi tipe HP, versi OS saat ini, dan target versi yang diinginkan via WhatsApp.\n- Cek status ARB/binary dan kecocokan firmware resmi (Stock ROM) sebelum kesepakatan biaya.\n- Backup data pribadi (downgrade wajib clean flash / hapus data internal).\n- Eksekusi flashing remote via AnyDesk/UltraViewer dipantau langsung sampai perangkat booting normal.",
+    symptoms: [
+      "HP terasa berat, lag, atau baterai boros setelah update sistem operasi terbaru.",
+      "Muncul bug kamera, jaringan, atau aplikasi penting force close pasca-update OTA.",
+      "Ingin kembali ke versi MIUI/HyperOS atau Android sebelumnya tanpa risiko hard brick."
+    ],
+    preparation: [
+      "Backup seluruh data penting (foto, kontak, chat WA) karena downgrade menghapus data internal.",
+      "PC atau laptop berbasis Windows dengan ruang kosong minimal 15 GB untuk firmware.",
+      "Kabel data USB berkualitas baik dan koneksi internet stabil.",
+      "Baterai HP minimal 50%."
+    ],
+  },
 ];
 
 async function main() {

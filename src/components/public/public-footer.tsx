@@ -103,7 +103,7 @@ export async function PublicFooter() {
 
       <div className="border-t border-white/15">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 pb-20 pt-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between sm:pb-5 lg:px-8">
-          <p>&copy; {new Date().getFullYear()} TechFixSoftware. Harga final disepakati via WhatsApp.</p>
+          <p>&copy; {new Date().getFullYear()} TechFixSoftware. All rights reserved.</p>
         </div>
       </div>
     </footer>

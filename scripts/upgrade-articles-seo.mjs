@@ -38,6 +38,8 @@ const META_TITLE_UPDATES = {
     "Panduan Pasang TWRP & OrangeFox Tanpa Bootloop",
   "cara-mengatasi-hp-infinix-dan-tecno-bootloop-restart-terus":
     "Cara Mengatasi HP Infinix & Tecno Bootloop Restart",
+  "kenapa-aplikasi-m-banking-terdeteksi-root":
+    "Cara Mengatasi M-Banking Deteksi Root (Magisk & KernelSU)",
 };
 
 // Tambahan blok AEO (heading pertanyaan + jawaban langsung 40-55 kata + tabel perbandingan <=4 kolom).

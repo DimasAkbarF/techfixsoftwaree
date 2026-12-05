@@ -219,13 +219,14 @@ export default async function RootLayout({
         jobTitle: SITE_AUTHOR.role,
         description: SITE_AUTHOR.bio,
         worksFor: { "@id": `${SITE_URL}/#business` },
-        ...(process.env.NEXT_PUBLIC_AUTHOR_SAME_AS_URLS
-          ? {
-              sameAs: process.env.NEXT_PUBLIC_AUTHOR_SAME_AS_URLS.split(",")
+        sameAs: [
+          "https://dimasakbar.xyz/",
+          ...(process.env.NEXT_PUBLIC_AUTHOR_SAME_AS_URLS
+            ? process.env.NEXT_PUBLIC_AUTHOR_SAME_AS_URLS.split(",")
                 .map((u) => u.trim())
-                .filter((u) => u.startsWith("https://")),
-            }
-          : {}),
+                .filter((u) => u.startsWith("https://"))
+            : []),
+        ],
         knowsAbout: [
           "Root Android",
           "Bootloop",

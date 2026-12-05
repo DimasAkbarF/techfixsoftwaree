@@ -59,6 +59,87 @@ const nextConfig: NextConfig = {
       },
       { source: "/guides", destination: "/articles", permanent: true },
       { source: "/guides/:slug", destination: "/articles", permanent: true },
+      // Penyelamatan 16 URL artikel lama (815 tayangan / 19 klik di GSC) agar tidak jatuh ke 404
+      {
+        source: "/articles/cara-mengatasi-error-dm-verity-corruption-android",
+        destination: "/services/fix-bootloop",
+        permanent: true,
+      },
+      {
+        source: "/articles/cara-mengatasi-brom-mode-dan-vcom-driver-hp-mediatek",
+        destination: "/services/unbrick",
+        permanent: true,
+      },
+      {
+        source: "/articles/cara-backup-partisi-imei-efs-nvram-sebelum-flashing",
+        destination: "/services/flash-firmware",
+        permanent: true,
+      },
+      {
+        source: "/articles/magisk-vs-kernelsu-vs-apatch-perbandingan-root-modern",
+        destination: "/articles/kernelsu-next-vs-apatch-vs-magisk-root-android",
+        permanent: true,
+      },
+      {
+        source: "/articles/apakah-flash-firmware-menghapus-data-hp",
+        destination: "/services/flash-firmware",
+        permanent: true,
+      },
+      {
+        source: "/articles/apakah-root-android-aman",
+        destination: "/services/root-android",
+        permanent: true,
+      },
+      {
+        source: "/articles/mengatasi-hp-mati-total-tidak-bisa-charge-karena-software",
+        destination: "/services/unbrick",
+        permanent: true,
+      },
+      {
+        source: "/articles/cara-mengatasi-hp-xiaomi-bootloop-stuck-logo-mi",
+        destination: "/merek/xiaomi-poco",
+        permanent: true,
+      },
+      {
+        source: "/articles/cara-cek-bootloader-sudah-unlock-atau-belum",
+        destination: "/services/unlock-bootloader",
+        permanent: true,
+      },
+      {
+        source: "/articles/kenapa-hp-restart-sendiri-setelah-update",
+        destination: "/services/fix-bootloop",
+        permanent: true,
+      },
+      {
+        source: "/articles/custom-rom-manfaat-risiko-panduan",
+        destination: "/services/custom-rom",
+        permanent: true,
+      },
+      {
+        source: "/articles/apakah-unlock-bootloader-menghapus-data",
+        destination: "/services/unlock-bootloader",
+        permanent: true,
+      },
+      {
+        source: "/articles/mengatasi-hp-realme-dan-oppo-stuck-recovery-loop",
+        destination: "/merek/realme-oppo",
+        permanent: true,
+      },
+      {
+        source: "/articles/apa-penyebab-hp-android-stuck-di-logo",
+        destination: "/services/fix-bootloop",
+        permanent: true,
+      },
+      {
+        source: "/articles/apa-itu-mode-edl-9008-qualcomm-dan-kapan-digunakan",
+        destination: "/services/unbrick",
+        permanent: true,
+      },
+      {
+        source: "/articles/cara-masuk-fastboot-dan-recovery-mode-semua-hp-android",
+        destination: "/services/recovery",
+        permanent: true,
+      },
     ];
   },
   async headers() {
