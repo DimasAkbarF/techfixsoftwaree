@@ -176,12 +176,20 @@ model Testimonial {
 }
 
 model SiteSetting {
-  id             String   @id @default("singleton")
-  brandName      String   @default("TechFixSoftware")
-  logoUrl        String?
-  whatsappNumber String?
-  minPriceLabel  String   @default("mulai dari Rp50.000")
-  updatedAt      DateTime @updatedAt
+  id               String   @id @default("singleton")
+  brandName        String   @default("TechFixSoftware")
+  logoUrl          String?
+  whatsappNumber   String?
+  minPriceLabel    String   @default("mulai dari Rp50.000")
+  popupEnabled     Boolean  @default(false)
+  popupBadge       String?
+  popupTitle       String?
+  popupDescription String?
+  popupImageUrl    String?
+  popupCtaLabel    String?
+  popupCtaHref     String?
+  popupFootnote    String?
+  updatedAt        DateTime @updatedAt
 }
 
 model User {

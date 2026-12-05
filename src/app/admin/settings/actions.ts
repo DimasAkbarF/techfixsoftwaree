@@ -25,7 +25,45 @@ export type SiteSettingData = {
   logoUrl: string | null;
   whatsappNumber: string | null;
   minPriceLabel: string;
+  popupEnabled: boolean;
+  popupBadge: string | null;
+  popupTitle: string | null;
+  popupDescription: string | null;
+  popupImageUrl: string | null;
+  popupCtaLabel: string | null;
+  popupCtaHref: string | null;
+  popupFootnote: string | null;
 };
+
+function isSafeCtaHref(val: string) {
+  const trimmed = val.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  if (trimmed.startsWith("#")) return true;
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+const popupSettingSchema = z.object({
+  popupEnabled: z.boolean(),
+  popupBadge: z.string().max(50, "Badge maksimal 50 karakter").nullable(),
+  popupTitle: z.string().max(120, "Judul maksimal 120 karakter").nullable(),
+  popupDescription: z.string().max(500, "Deskripsi maksimal 500 karakter").nullable(),
+  popupImageUrl: z
+    .string()
+    .refine(isSafeMediaUrl, "URL foto harus berupa path lokal (/...) atau HTTPS valid")
+    .nullable(),
+  popupCtaLabel: z.string().max(60, "Label tombol maksimal 60 karakter").nullable(),
+  popupCtaHref: z
+    .string()
+    .refine(isSafeCtaHref, "Link tombol harus berupa path lokal (/..., #...) atau URL HTTPS valid")
+    .nullable(),
+  popupFootnote: z.string().max(160, "Catatan kaki maksimal 160 karakter").nullable(),
+});
 
 export async function getSiteSetting(): Promise<SiteSettingData> {
   await requireAdminSession();
@@ -101,6 +139,81 @@ export async function updateSiteSetting(formData: FormData) {
       error: {
         code: "INTERNAL_ERROR",
         message: "Gagal menyimpan pengaturan situs ke database.",
+      },
+    };
+  }
+}
+
+function cleanOptional(value: FormDataEntryValue | null) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+export async function updatePopupSetting(formData: FormData) {
+  await requireAdminSession();
+
+  const popupEnabled = formData.get("popupEnabled") === "true";
+  const payload = {
+    popupEnabled,
+    popupBadge: cleanOptional(formData.get("popupBadge")),
+    popupTitle: cleanOptional(formData.get("popupTitle")),
+    popupDescription: cleanOptional(formData.get("popupDescription")),
+    popupImageUrl: cleanOptional(formData.get("popupImageUrl")),
+    popupCtaLabel: cleanOptional(formData.get("popupCtaLabel")),
+    popupCtaHref: cleanOptional(formData.get("popupCtaHref")),
+    popupFootnote: cleanOptional(formData.get("popupFootnote")),
+  };
+
+  if (popupEnabled && !payload.popupTitle) {
+    return {
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Judul popup wajib diisi saat popup diaktifkan.",
+      },
+    };
+  }
+
+  const validation = popupSettingSchema.safeParse(payload);
+  if (!validation.success) {
+    return {
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: validation.error.issues[0]?.message || "Input popup tidak valid",
+      },
+    };
+  }
+
+  try {
+    const updated = await prisma.siteSetting.upsert({
+      where: { id: "singleton" },
+      update: validation.data,
+      create: {
+        id: "singleton",
+        brandName: "TechFixSoftware",
+        minPriceLabel: "mulai dari Rp50.000",
+        ...validation.data,
+      },
+    });
+
+    revalidatePath("/admin/settings");
+    revalidatePath("/");
+    revalidateTag(PUBLIC_CACHE_TAGS.settings);
+    revalidateTag(ADMIN_CACHE_TAGS.settings);
+
+    return {
+      success: true,
+      data: updated,
+    };
+  } catch (err: unknown) {
+    console.error("Error updating popup setting:", err);
+    return {
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Gagal menyimpan pengaturan popup ke database.",
       },
     };
   }

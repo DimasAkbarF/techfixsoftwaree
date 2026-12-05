@@ -728,6 +728,14 @@ const fetchAdminSiteSettingCached = unstable_cache(
         logoUrl: true,
         whatsappNumber: true,
         minPriceLabel: true,
+        popupEnabled: true,
+        popupBadge: true,
+        popupTitle: true,
+        popupDescription: true,
+        popupImageUrl: true,
+        popupCtaLabel: true,
+        popupCtaHref: true,
+        popupFootnote: true,
       },
     }),
   ["admin-site-setting"],
@@ -841,27 +849,31 @@ export const getCachedAdminLeads = cache(async (status?: string) => {
   }
 });
 
+const DEFAULT_ADMIN_SITE_SETTING = {
+  id: "singleton",
+  brandName: "TechFixSoftware",
+  logoUrl: null,
+  whatsappNumber: null,
+  minPriceLabel: "mulai dari Rp50.000",
+  popupEnabled: false,
+  popupBadge: null,
+  popupTitle: null,
+  popupDescription: null,
+  popupImageUrl: null,
+  popupCtaLabel: null,
+  popupCtaHref: null,
+  popupFootnote: null,
+};
+
 export const getCachedAdminSiteSetting = cache(async () => {
   try {
     const setting = await fetchAdminSiteSettingCached();
     if (!setting) {
-      return {
-        id: "singleton",
-        brandName: "TechFixSoftware",
-        logoUrl: null,
-        whatsappNumber: null,
-        minPriceLabel: "mulai dari Rp50.000",
-      };
+      return DEFAULT_ADMIN_SITE_SETTING;
     }
     return setting;
   } catch (error) {
     console.error("admin-data: gagal memuat site setting", error);
-    return {
-      id: "singleton",
-      brandName: "TechFixSoftware",
-      logoUrl: null,
-      whatsappNumber: null,
-      minPriceLabel: "mulai dari Rp50.000",
-    };
+    return DEFAULT_ADMIN_SITE_SETTING;
   }
 });

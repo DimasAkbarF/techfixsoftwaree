@@ -15,6 +15,14 @@ export type CachedSiteSetting = {
   logoUrl: string | null;
   whatsappNumber: string | null;
   minPriceLabel: string;
+  popupEnabled: boolean;
+  popupBadge: string | null;
+  popupTitle: string | null;
+  popupDescription: string | null;
+  popupImageUrl: string | null;
+  popupCtaLabel: string | null;
+  popupCtaHref: string | null;
+  popupFootnote: string | null;
 } | null;
 
 export type CachedService = {
@@ -67,6 +75,14 @@ const fetchSiteSettingCached = unstable_cache(
         logoUrl: true,
         whatsappNumber: true,
         minPriceLabel: true,
+        popupEnabled: true,
+        popupBadge: true,
+        popupTitle: true,
+        popupDescription: true,
+        popupImageUrl: true,
+        popupCtaLabel: true,
+        popupCtaHref: true,
+        popupFootnote: true,
       },
     }),
   ["public-site-setting"],

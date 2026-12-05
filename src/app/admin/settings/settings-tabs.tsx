@@ -4,10 +4,11 @@ import * as React from "react";
 import type { SiteSettingData } from "./actions";
 import type { QuickTemplateItem } from "@/lib/quick-templates";
 import { SettingsForm } from "./settings-form";
+import { PopupSettingsForm } from "./popup-settings-form";
 import { TemplatesManager } from "./templates-manager";
 import { SecuritySettings } from "./security-settings";
 
-type SettingsTabId = "general" | "templates" | "security";
+type SettingsTabId = "general" | "popup" | "templates" | "security";
 
 interface SettingsTabsProps {
   setting: SiteSettingData;
@@ -41,6 +42,10 @@ export function SettingsTabs({
           [
             { id: "general", label: "Identitas & WA" },
             {
+              id: "popup",
+              label: setting.popupEnabled ? "Popup Promo (Aktif)" : "Popup Promo & Info",
+            },
+            {
               id: "templates",
               label: `Template CS & WA (${storedTemplates.length})`,
             },
@@ -68,6 +73,7 @@ export function SettingsTabs({
       </div>
 
       {tab === "general" && <SettingsForm initialData={setting} />}
+      {tab === "popup" && <PopupSettingsForm initialData={setting} />}
       {tab === "templates" && <TemplatesManager initialTemplates={storedTemplates} />}
       {tab === "security" && (
         <SecuritySettings
