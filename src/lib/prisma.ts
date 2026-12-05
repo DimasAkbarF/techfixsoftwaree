@@ -22,11 +22,17 @@ function resolveDatabaseUrl() {
 
 const datasourceUrl = resolveDatabaseUrl();
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
+function createPrismaClient() {
+  return new PrismaClient({
     ...(datasourceUrl ? { datasources: { db: { url: datasourceUrl } } } : {}),
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
+}
+
+// Di mode dev, buat ulang instance jika globalThis masih menyimpan PrismaClient lama sebelum `prisma generate`.
+const existing = globalForPrisma.prisma;
+const isStaleClient = Boolean(existing && !("quickTemplate" in existing));
+
+export const prisma = !existing || isStaleClient ? createPrismaClient() : existing;
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

@@ -9,11 +9,33 @@ datasource db {
 }
 
 enum LeadStatus {
+  INQUIRY
   NEW
   CONTACTED
   SCHEDULED
   DONE
   CANCELLED
+}
+
+enum LeadSource {
+  WEB_FORM
+  LIVE_CHAT
+  DIAGNOSA_WA
+  BOT_WA
+  WA_CLICK
+  WA_INBOUND
+  WA_MANUAL
+}
+
+enum ServiceMode {
+  REMOTE
+  OFFLINE
+}
+
+enum PaymentStatus {
+  UNPAID
+  DP
+  PAID
 }
 
 enum ContentStatus {
@@ -26,6 +48,10 @@ enum LeadActivityKind {
   NOTE
   FOLLOW_UP
   PRICE
+  PAYMENT
+  WARRANTY
+  DETAILS
+  AUTO_CAPTURE
 }
 
 model Service {
@@ -50,25 +76,48 @@ model Service {
 }
 
 model Lead {
-  id          String     @id @default(cuid())
-  name        String
-  // Nullable agar lead lama (sebelum form 4 field) tetap valid; form publik mewajibkan nomor.
-  phone       String?
-  deviceType  String
-  complaint   String
-  serviceId   String?
-  service     Service?   @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  status      LeadStatus @default(NEW)
-  adminNote   String?
-  agreedPrice Int?
+  id             String        @id @default(cuid())
+  name           String
+  // Nullable agar lead lama (sebelum form 4 field) dan klik WA otomatis (INQUIRY) tetap valid.
+  phone          String?
+  deviceType     String
+  complaint      String
+  serviceId      String?
+  service        Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  status         LeadStatus    @default(NEW)
+  source         LeadSource    @default(WEB_FORM)
+  refCode        String?       @unique
+  visitorId      String?
+  landingPage    String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  externalMsgId  String?       @unique
+  ctwaClid       String?
+  serviceMode    ServiceMode   @default(REMOTE)
+  paymentStatus  PaymentStatus @default(UNPAID)
+  paidAmount     Int?
+  paymentMethod  String?
+  warrantyDays   Int?
+  warrantyUntil  DateTime?
+  completedAt    DateTime?
+  chatSessionId  String?       @unique
+  chatSession    ChatSession?  @relation(fields: [chatSessionId], references: [id], onDelete: SetNull)
+  adminNote      String?
+  agreedPrice    Int?
   nextFollowUpAt DateTime?
-  contactedAt DateTime?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  contactedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   activities  LeadActivity[]
 
   @@index([status, createdAt])
+  @@index([status, completedAt])
+  @@index([source, createdAt])
+  @@index([visitorId, createdAt])
+  @@index([phone, createdAt])
+  @@index([paymentStatus])
   @@index([nextFollowUpAt])
   @@index([serviceId])
 }
@@ -226,6 +275,7 @@ model ChatSession {
   updatedAt        DateTime          @updatedAt
 
   messages      ChatMessage[]
+  lead          Lead?
 
   @@index([status, lastMessageAt])
   @@index([lastMessageAt])
@@ -242,4 +292,24 @@ model ChatMessage {
 
   @@index([sessionId, createdAt])
   @@index([telegramMsgId])
+}
+
+enum TemplateChannel {
+  LIVE_CHAT
+  WHATSAPP
+}
+
+model QuickTemplate {
+  id          String          @id @default(cuid())
+  channel     TemplateChannel @default(LIVE_CHAT)
+  command     String          @unique
+  label       String
+  description String?
+  text        String
+  sortOrder   Int             @default(0)
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([channel, isActive, sortOrder])
 }
