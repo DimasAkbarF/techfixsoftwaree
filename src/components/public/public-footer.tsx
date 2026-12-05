@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconArrowRight, IconClock, IconMapPin } from "@tabler/icons-react";
+import { IconArrowRight, IconBrandTiktok, IconClock, IconMapPin } from "@tabler/icons-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ChatAssistantLazy } from "@/components/public/chat-assistant-lazy";
 import { PromoPopup } from "@/components/public/promo-popup";
@@ -39,9 +39,20 @@ export async function PublicFooter() {
                 <BrandLogo className="h-10" light />
               </Link>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/85">
-                Spesialis servis software Android jarak jauh (remote) se-Indonesia sejak 2025.
+                Spesialis servis software Android jarak jauh (remote) sejak 2025.
                 Bootloop, unbrick EDL 9008, root Magisk/KernelSU, hingga custom ROM secara transparan.
               </p>
+              <div className="mt-4">
+                <a
+                  href="https://www.tiktok.com/@techfixsoftware.my.id"
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                  <IconBrandTiktok className="h-4 w-4" />
+                  <span>@techfixsoftware.my.id</span>
+                </a>
+              </div>
             </div>
 
             {/* Zone 2: Horizontal Primary Nav + Operational Info */}

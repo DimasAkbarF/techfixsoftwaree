@@ -16,7 +16,7 @@ const NAV = [
   { href: "/diagnosa", label: "Diagnosa", key: "diagnosa" },
   { href: "/articles", label: "Artikel", key: "artikel" },
   { href: "/testimonials", label: "Testimoni", key: "testimoni" },
-  { href: "/tentang", label: "Tentang", key: "tentang" },
+  { href: "/tentang", label: "Tentang Kami", key: "tentang" },
 ] as const;
 
 export type PublicNavKey =
@@ -255,14 +255,17 @@ export function PublicHeaderNav({
         </div>
       </header>
 
-      {/* Mobile Fullscreen Drawer */}
-      {open && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu navigasi"
-          className="mobile-nav-overlay fixed inset-0 z-50 flex flex-col overflow-y-auto px-5 pb-10 pt-5 lg:hidden"
-        >
+      {/* Mobile Fullscreen Drawer (selalu ter-render di SSR DOM agar Googlebot Smartphone membaca navigasi utama) */}
+      <div
+        role="dialog"
+        aria-modal={open ? "true" : undefined}
+        aria-hidden={!open}
+        aria-label="Menu navigasi"
+        className={[
+          "mobile-nav-overlay fixed inset-0 z-50 flex-col overflow-y-auto px-5 pb-10 pt-5 lg:hidden",
+          open ? "flex" : "hidden",
+        ].join(" ")}
+      >
           <div className="flex items-center justify-between">
             <Link href="/" onClick={() => setOpen(false)}>
               <BrandLogo className="h-9" light />
@@ -373,12 +376,11 @@ export function PublicHeaderNav({
               onClick={() => setOpen(false)}
               className="btn-pill-inverse w-full"
             >
-              <span>Konsultasi via WhatsApp</span>
+              <span>Kontak &amp; Konsultasi WA</span>
               <IconArrowRight className="h-4 w-4" />
             </Link>
           </div>
-        </div>
-      )}
+      </div>
     </>
   );
 }

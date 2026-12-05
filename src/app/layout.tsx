@@ -33,8 +33,9 @@ const monoFont = IBM_Plex_Mono({
 });
 
 const DESCRIPTION =
-  "Jasa root Android (Magisk/KernelSU), unbrick EDL 9008, fix bootloop, custom ROM & flash firmware secara remote se-Indonesia. Konsultasi WA, mulai Rp50.000.";
-const TITLE = "Jasa Root, Unbrick & Fix Bootloop Android — TechFixSoftware";
+  "Jasa root Android (Magisk/KernelSU), unbrick EDL 9008, fix bootloop, custom ROM & flash firmware secara remote. Konsultasi WA, mulai Rp50.000.";
+const TITLE = "TechFixSoftware — Jasa Root, Unbrick & Fix Bootloop Android";
+const OFFICIAL_SAME_AS = ["https://www.tiktok.com/@techfixsoftware.my.id"];
 
 export const metadata: Metadata = {
   // Prasyarat canonical, OG image, dan JSON-LD agar URL-nya absolut.
@@ -194,13 +195,16 @@ export default async function RootLayout({
           ],
         },
         ...(phone ? { telephone: phone } : {}),
-        ...(process.env.NEXT_PUBLIC_SAME_AS_URLS
-          ? {
-              sameAs: process.env.NEXT_PUBLIC_SAME_AS_URLS.split(",")
-                .map((u) => u.trim())
-                .filter((u) => u.startsWith("https://")),
-            }
-          : {}),
+        sameAs: Array.from(
+          new Set([
+            ...OFFICIAL_SAME_AS,
+            ...(process.env.NEXT_PUBLIC_SAME_AS_URLS
+              ? process.env.NEXT_PUBLIC_SAME_AS_URLS.split(",")
+                  .map((u) => u.trim())
+                  .filter((u) => u.startsWith("https://"))
+              : []),
+          ])
+        ),
       },
       {
         "@type": "WebSite",

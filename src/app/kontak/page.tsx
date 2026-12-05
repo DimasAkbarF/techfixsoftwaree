@@ -12,6 +12,7 @@ import { breadcrumb, pageSeo } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import {
   IconArrowRight,
+  IconBrandTiktok,
   IconBrandWhatsapp,
   IconClock,
   IconCreditCard,
@@ -173,6 +174,24 @@ export default async function KontakPage() {
                       Syarat &amp; Ketentuan
                     </Link>
                     .
+                  </p>
+                </div>
+              </li>
+              <li className="flex items-start gap-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+                  <IconBrandTiktok className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="font-heading font-bold text-[#0B1220]">TikTok Resmi</p>
+                  <p className="mt-0.5 text-[#5B6576]">
+                    <a
+                      href="https://www.tiktok.com/@techfixsoftware.my.id"
+                      target="_blank"
+                      rel="me noopener noreferrer"
+                      className="font-semibold text-[#0F766E] hover:underline"
+                    >
+                      @techfixsoftware.my.id
+                    </a>
                   </p>
                 </div>
               </li>

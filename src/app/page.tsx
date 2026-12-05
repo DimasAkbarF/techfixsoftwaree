@@ -22,9 +22,9 @@ import { IconArrowRight, IconShieldCheck } from "@tabler/icons-react";
 export const revalidate = 300;
 
 export const metadata: Metadata = pageSeo({
-  title: "Jasa Root, Unbrick & Fix Bootloop Android — TechFixSoftware",
+  title: "TechFixSoftware — Jasa Root, Unbrick & Fix Bootloop Android",
   description:
-    "Jasa root Android (Magisk/KernelSU), unbrick EDL 9008, fix bootloop, custom ROM & flash firmware secara remote se-Indonesia. Konsultasi WA, mulai Rp50.000.",
+    "Jasa root Android (Magisk/KernelSU), unbrick EDL 9008, fix bootloop, custom ROM & flash firmware secara remote. Konsultasi WA, mulai Rp50.000.",
   path: "/",
 });
 
