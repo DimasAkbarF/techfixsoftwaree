@@ -126,36 +126,44 @@ export default async function BrandSeoPage({
   };
 
   return (
-    <div className="page-canvas min-h-screen">
-      <PublicHeader active="katalog" />
+    <div className="page-canvas min-h-screen bg-white">
+      <PublicHeader active="katalog" overlay />
 
-      <section className="page-header">
-        <div className="relative z-[1] mx-auto max-w-[1100px] px-4 py-10">
-          <nav className="mb-4 flex items-center gap-2 text-xs text-white/65">
-            <Link href="/" className="hover:text-white hover:underline">
+      <section className="page-hero-dark band-rounded-b relative pt-28 pb-14 lg:pt-36 lg:pb-20">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(120deg, rgba(11,18,32,0.96) 0%, rgba(11,18,32,0.88) 60%, rgba(15,118,110,0.45) 100%)",
+          }}
+        />
+        <div className="relative z-10 mx-auto max-w-[1100px] px-4 lg:px-8">
+          <nav className="mb-4 flex flex-wrap items-center gap-2 text-xs text-white/70">
+            <Link href="/" className="hover:text-[#2DD4BF]">
               Beranda
             </Link>
             <IconChevronRight className="h-3.5 w-3.5 text-white/40" />
-            <Link href="/services" className="hover:text-white hover:underline">
+            <Link href="/services" className="hover:text-[#2DD4BF]">
               Layanan
             </Link>
             <IconChevronRight className="h-3.5 w-3.5 text-white/40" />
             <span className="font-medium text-white">{profile.shortName}</span>
           </nav>
 
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#34d399]">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#2DD4BF]">
             Spesialis Perangkat Android
           </p>
-          <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-4 font-heading text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl lg:text-5xl">
             Jasa Servis Software {profile.name}
           </h1>
-          <p className="mt-3 max-w-2xl text-base text-white/75">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/80">
             {profile.heroSubtitle}
           </p>
         </div>
       </section>
 
-      <main id="main" className="mx-auto max-w-[1100px] px-4 py-10 space-y-12">
+      <main id="main" className="mx-auto max-w-[1100px] space-y-12 px-4 py-14 lg:px-8">
         <JsonLd data={breadcrumbLd} />
         <JsonLd data={serviceLd} />
         <JsonLd data={faqLd} />

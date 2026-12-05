@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ServiceIcon } from "@/components/common/service-icon";
 import { IconArrowRight, IconFilter, IconTool } from "@tabler/icons-react";
 
 interface CatalogService {
@@ -15,21 +14,18 @@ interface CatalogService {
   icon: string | null;
 }
 
-const outlineLinkClass =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)]/75 px-3 text-xs font-medium text-[var(--color-fg)] hover:bg-[#fbfdfc]/90";
-
 export function ServiceList({ services }: { services: CatalogService[] }) {
   if (services.length === 0) {
     return (
-      <div className="border border-dashed border-[var(--color-border)] rounded-[var(--radius)] p-12 text-center bg-[var(--color-surface)]/85">
-        <IconTool className="w-10 h-10 text-[var(--color-muted)] mx-auto mb-3" />
-        <h2 className="font-heading text-base font-semibold text-[var(--color-primary)] mb-1">
+      <div className="rounded-3xl border border-dashed border-[#CBD5E1] bg-[#F4F7F6] p-12 text-center">
+        <IconTool className="mx-auto mb-3 h-10 w-10 text-[#5B6576]" />
+        <h2 className="mb-1 font-heading text-lg font-bold text-[#0B1220]">
           Tidak ada layanan pada kategori ini
         </h2>
-        <p className="text-sm text-[var(--color-muted)] max-w-sm mx-auto mb-4">
+        <p className="mx-auto mb-5 max-w-sm text-sm text-[#5B6576]">
           Silakan reset filter untuk melihat seluruh katalog servis software Android yang tersedia.
         </p>
-        <Link href="/services" className={outlineLinkClass}>
+        <Link href="/services" className="btn-pill-outline-teal">
           Reset Filter
         </Link>
       </div>
@@ -37,52 +33,52 @@ export function ServiceList({ services }: { services: CatalogService[] }) {
   }
 
   return (
-    <div className="border-t border-[var(--color-border)] divide-y divide-[var(--color-border)]">
-      {services.map((service) => (
-        <div
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {services.map((service, idx) => (
+        <Link
           key={service.id}
-          className="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#0B1220]/[0.035] transition-colors"
+          href={`/services/${service.slug}`}
+          prefetch={true}
+          className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-7 transition-all duration-200 hover:-translate-y-1 hover:border-[#0F766E]/40 hover:shadow-lg"
         >
-          <div className="flex items-start gap-4 flex-1">
-            <div className="w-10 h-10 rounded-[var(--radius)] border border-[var(--color-border)] flex items-center justify-center bg-[var(--color-surface)]/70 shrink-0 mt-0.5">
-              <ServiceIcon name={service.icon} className="w-5 h-5 text-[var(--color-accent)]" />
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-xs font-semibold text-[#5B6576]">
+                &mdash; {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span className="rounded-full border border-[#0F766E]/35 bg-[#F0FDFA] px-3 py-0.5 text-xs font-semibold text-[#0F766E]">
+                {service.category}
+              </span>
             </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2.5">
-                <h2 className="font-heading text-lg font-bold text-[var(--color-primary)]">
-                  {service.name}
-                </h2>
-                <span className="text-xs px-2 py-0.5 rounded-[var(--radius)] bg-[var(--color-surface)]/75 text-[var(--color-secondary)] font-medium">
-                  {service.category}
-                </span>
-              </div>
-              <p className="text-sm text-[var(--color-muted)] max-w-2xl line-clamp-2">
-                {service.summary}
-              </p>
-            </div>
+
+            <h2 className="mt-4 font-heading text-xl font-bold leading-snug text-[#0B1220] transition-colors group-hover:text-[#0F766E]">
+              {service.name}
+            </h2>
+            <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#5B6576]">
+              {service.summary}
+            </p>
           </div>
 
-          <div className="flex items-center justify-between md:justify-end gap-6 pl-14 md:pl-0 shrink-0">
-            <div className="text-right">
-              <div className="text-xs text-[var(--color-muted)] uppercase tracking-wider">
-                Biaya Servis
-              </div>
-              <div className="text-sm font-semibold font-mono text-[var(--color-primary)]">
+          <div className="mt-6 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
+            <div>
+              <span className="block text-[11px] font-medium uppercase tracking-wider text-[#5B6576]">
+                Biaya Awal
+              </span>
+              <span className="font-mono text-sm font-semibold text-[#0B1220]">
                 {service.priceFromLabel}
-              </div>
+              </span>
             </div>
-            <Link href={`/services/${service.slug}`} prefetch={true} className={outlineLinkClass}>
-              <span>Detail &amp; Konsultasi</span>
-              <IconArrowRight className="w-4 h-4" />
-            </Link>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F766E]">
+              <span>Detail</span>
+              <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   );
 }
 
-// Filter dikerjakan di klien: tidak ada request server saat ganti kategori, halaman tetap statis.
 export function ServiceCatalog({ services }: { services: CatalogService[] }) {
   const [category, setCategory] = React.useState("");
 
@@ -96,21 +92,26 @@ export function ServiceCatalog({ services }: { services: CatalogService[] }) {
 
   const select = (cat: string) => {
     setCategory(cat);
-    window.history.replaceState(null, "", cat ? `/services?category=${encodeURIComponent(cat)}` : "/services");
+    window.history.replaceState(
+      null,
+      "",
+      cat ? `/services?category=${encodeURIComponent(cat)}` : "/services"
+    );
   };
 
   const chipClass = (active: boolean) =>
-    `px-3 py-1.5 text-xs font-medium rounded-[var(--radius)] shrink-0 cursor-pointer transition-colors ${
+    [
+      "shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-all",
       active
-        ? "bg-[var(--color-primary)] text-white"
-        : "border border-[var(--color-border)] bg-[var(--color-surface)]/75 text-[var(--color-fg)] hover:bg-[#fbfdfc]/90"
-    }`;
+        ? "bg-[#0F766E] text-white shadow-xs"
+        : "border border-[#CBD5E1] bg-white text-[#0B1220] hover:border-[#0F766E] hover:text-[#0F766E]",
+    ].join(" ");
 
   return (
     <>
-      <div className="mb-8 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)] uppercase tracking-wider mr-2 shrink-0">
-          <IconFilter className="w-4 h-4" />
+      <div className="mb-8 flex items-center gap-2.5 overflow-x-auto pb-2">
+        <div className="mr-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#5B6576]">
+          <IconFilter className="h-4 w-4 text-[#0F766E]" />
           <span>Kategori:</span>
         </div>
         <button

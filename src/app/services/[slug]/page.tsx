@@ -152,32 +152,40 @@ export default async function ServiceDetailPage({
       : null;
 
   return (
-    <div className="page-canvas min-h-screen">
-      <PublicHeader active="katalog" />
+    <div className="page-canvas min-h-screen bg-white">
+      <PublicHeader active="katalog" overlay />
 
-      <section className="page-header">
-        <div className="relative z-[1] mx-auto max-w-[1200px] px-4 py-8">
-          <nav className="mb-5 flex items-center gap-2 text-xs text-white/65">
-            <Link href="/" className="hover:text-white hover:underline">
+      <section className="page-hero-dark band-rounded-b relative pt-28 pb-14 lg:pt-36 lg:pb-20">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(120deg, rgba(11,18,32,0.96) 0%, rgba(11,18,32,0.88) 60%, rgba(15,118,110,0.45) 100%)",
+          }}
+        />
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 lg:px-8">
+          <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-white/70">
+            <Link href="/" className="hover:text-[#2DD4BF]">
               Beranda
             </Link>
             <IconChevronRight className="h-3.5 w-3.5 text-white/40" />
-            <Link href="/services" className="hover:text-white hover:underline">
+            <Link href="/services" className="hover:text-[#2DD4BF]">
               Katalog Layanan
             </Link>
             <IconChevronRight className="h-3.5 w-3.5 text-white/40" />
             <span className="font-medium text-white">{service.name}</span>
           </nav>
 
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius)] border border-white/15 bg-white/10">
-              <ServiceIcon name={service.icon} className="h-7 w-7 text-[#34d399]" />
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10">
+              <ServiceIcon name={service.icon} className="h-7 w-7 text-[#2DD4BF]" />
             </div>
             <div>
-              <span className="rounded-[var(--radius)] bg-[#34d399]/15 px-2.5 py-0.5 text-xs font-semibold text-[#6EE7B7]">
+              <span className="inline-block rounded-full border border-[#2DD4BF]/30 bg-[#0F766E]/30 px-3.5 py-0.5 text-xs font-semibold text-[#2DD4BF]">
                 {service.category}
               </span>
-              <h1 className="mt-1 font-heading text-2xl font-bold tracking-tight text-white md:text-3xl">
+              <h1 className="mt-2 font-heading text-3xl font-bold tracking-[-0.02em] text-white md:text-4xl">
                 {geoBlock?.h1Title ?? service.name}
               </h1>
             </div>
@@ -185,7 +193,7 @@ export default async function ServiceDetailPage({
         </div>
       </section>
 
-      <main id="main" className="max-w-[1200px] mx-auto px-4 py-8">
+      <main id="main" className="mx-auto max-w-[1200px] px-4 py-12 lg:px-8 lg:py-16">
         <JsonLd data={serviceLd} />
         <JsonLd data={breadcrumbLd} />
         {faqLd && <JsonLd data={faqLd} />}

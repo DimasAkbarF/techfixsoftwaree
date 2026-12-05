@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicHeader } from "@/components/public/public-header";
 import { PublicFooter } from "@/components/public/public-footer";
+import { PageHero } from "@/components/public/page-hero";
 import { SERVICE_STEPS } from "@/lib/service-flow";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumb, pageSeo } from "@/lib/seo";
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconArrowRight, IconDeviceDesktop, IconMapPin } from "@tabler/icons-react";
 
-// ISR: cache 5 menit; admin memanggil revalidatePath saat konten berubah.
 export const revalidate = 300;
 
 export const metadata: Metadata = pageSeo({
@@ -18,42 +18,45 @@ export const metadata: Metadata = pageSeo({
 });
 
 const PREPARATION = [
-  { title: "Perangkat Android", body: "HP yang bermasalah dengan baterai diusahakan minimal 40%." },
-  { title: "PC / Laptop Windows", body: "Windows 10/11 64-bit dan aplikasi AnyDesk atau UltraViewer untuk sesi remote." },
-  { title: "Kabel USB Data Original", body: "Kabel berkualitas baik agar koneksi Fastboot/EDL/Odin tidak terputus saat flashing." },
-  { title: "Koneksi Internet & Backup", body: "Internet stabil untuk mengunduh firmware resmi, serta cadangkan data penting bila HP masih bisa diakses." },
+  {
+    title: "Perangkat Android",
+    body: "HP yang bermasalah dengan baterai diusahakan minimal 40%.",
+  },
+  {
+    title: "PC / Laptop Windows",
+    body: "Windows 10/11 64-bit dan aplikasi AnyDesk atau UltraViewer untuk sesi remote.",
+  },
+  {
+    title: "Kabel USB Data Original",
+    body: "Kabel berkualitas baik agar koneksi Fastboot/EDL/Odin tidak terputus saat flashing.",
+  },
+  {
+    title: "Koneksi Internet & Backup",
+    body: "Internet stabil untuk mengunduh firmware resmi, serta cadangkan data penting bila HP masih bisa diakses.",
+  },
 ];
 
 export default function CaraKerjaPage() {
   return (
-    <div className="page-canvas min-h-screen">
-      <PublicHeader active="cara-kerja" />
+    <div className="page-canvas min-h-screen bg-white">
+      <PublicHeader active="cara-kerja" overlay />
 
-      <section className="page-header">
-        <div className="relative z-[1] mx-auto max-w-[1200px] px-4 py-10 lg:px-8">
-          <div className="max-w-2xl">
-            <h1 className="font-heading text-3xl font-bold tracking-tight text-white">
-              Cara kerja layanan TechFixSoftware
-            </h1>
-            <p className="mt-2 text-base leading-relaxed text-white/75">
-              Servis software Android di TechFixSoftware berjalan dalam empat tahap: konsultasi
-              keluhan via WhatsApp, kesepakatan harga awal mulai dari Rp50.000, perjanjian waktu dan
-              metode, lalu pengerjaan remote (via PC dan kabel USB) atau penyerahan device sesuai
-              kesepakatan tanpa toko fisik.
-            </p>
-            <Link
-              href="/services"
-              prefetch={true}
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#6EE7B7] hover:underline"
-            >
-              Layanan servis software Android
-              <IconArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Alur Transparan"
+        title="Cara Kerja Layanan TechFixSoftware"
+        description="Servis software Android berjalan dalam empat tahap jelas: konsultasi keluhan via WhatsApp, kesepakatan biaya awal mulai Rp50.000, eksekusi remote via PC & kabel USB, lalu uji nyala bersama."
+        breadcrumbs={[
+          { label: "Beranda", href: "/" },
+          { label: "Cara Kerja" },
+        ]}
+      >
+        <Link href="/services" prefetch={true} className="btn-pill-primary">
+          <span>Lihat Katalog Layanan</span>
+          <IconArrowRight className="h-4 w-4" />
+        </Link>
+      </PageHero>
 
-      <main id="main" className="mx-auto max-w-[1200px] px-4 py-10 lg:px-8">
+      <main id="main">
         <JsonLd
           data={breadcrumb([
             { name: "Beranda", path: "/" },
@@ -61,99 +64,124 @@ export default function CaraKerjaPage() {
           ])}
         />
 
-        <ol className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-          {SERVICE_STEPS.map((step, index) => (
-            <li key={step.title} className="grid gap-4 py-8 md:grid-cols-12">
-              <span className="font-mono text-xs text-[var(--color-muted)] md:col-span-1">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div className="md:col-span-11">
-                <h2 className="font-heading text-xl font-bold text-[var(--color-primary)]">
-                  {step.title}
-                </h2>
-                <p className="mt-1 text-sm text-[var(--color-muted)]">{step.summary}</p>
+        {/* 4 Steps Grid */}
+        <section className="mx-auto max-w-[1200px] px-4 py-16 lg:px-8 lg:py-20">
+          <ol className="space-y-6">
+            {SERVICE_STEPS.map((step, index) => (
+              <li
+                key={step.title}
+                className="grid grid-cols-1 gap-6 rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-xs md:grid-cols-12 md:p-8"
+              >
+                <div className="md:col-span-4">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F0FDFA] font-mono text-sm font-bold text-[#0F766E]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="mt-4 font-heading text-xl font-bold text-[#0B1220]">
+                    {step.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#5B6576]">{step.summary}</p>
+                </div>
 
-                <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-muted)]">
-                      Yang Anda lakukan
+                <div className="grid gap-5 md:col-span-8 md:grid-cols-2">
+                  <div className="rounded-2xl bg-[#F4F7F6] p-5">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0F766E]">
+                      Yang Anda Lakukan
                     </p>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--color-fg)]">
-                      {step.customer}
-                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-[#0B1220]">{step.customer}</p>
                   </div>
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-muted)]">
-                      Yang TechFixSoftware lakukan
+                  <div className="rounded-2xl bg-[#F4F7F6] p-5">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0B1220]">
+                      Yang TechFixSoftware Lakukan
                     </p>
-                    <p className="mt-1 text-sm leading-relaxed text-[var(--color-fg)]">
-                      {step.provider}
-                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-[#5B6576]">{step.provider}</p>
                   </div>
                 </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-        <section className="mt-12">
-          <h2 className="font-heading text-xl font-bold text-[var(--color-primary)]">
-            Online atau offline
-          </h2>
-          <div className="mt-4 grid divide-y divide-[var(--color-border)] border-y border-[var(--color-border)] md:grid-cols-2 md:divide-x md:divide-y-0">
-            <div className="py-4 md:pr-6">
-              <h3 className="font-heading text-sm font-semibold text-[var(--color-primary)]">
-                Offline
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--color-muted)]">
-                Device dan kabel USB diserahkan sesuai perjanjian. Waktu dan tempat penyerahan
-                dibicarakan lewat WhatsApp.
+        {/* Online vs Offline + Preparation Band */}
+        <section className="band-soft band-rounded-t py-16 lg:py-20">
+          <div className="mx-auto max-w-[1200px] space-y-16 px-4 lg:px-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E]">
+                Metode Pengerjaan
               </p>
+              <h2 className="mt-2 font-heading text-2xl font-bold text-[#0B1220] sm:text-3xl">
+                Pilihan Remote Online atau Tatap Muka
+              </h2>
+              <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-7">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+                    <IconDeviceDesktop className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 font-heading text-lg font-bold text-[#0B1220]">
+                    Online Remote (Se-Indonesia)
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#5B6576]">
+                    Pengerjaan jarak jauh melalui PC Windows Anda via AnyDesk, UltraViewer, atau
+                    TeamViewer. Seluruh proses bisa Anda tonton secara langsung tanpa kirim HP.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-7">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+                    <IconMapPin className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-4 font-heading text-lg font-bold text-[#0B1220]">
+                    Tatap Muka / Offline (Area Rangkasbitung)
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#5B6576]">
+                    Device dan kabel USB diserahkan sesuai perjanjian waktu &amp; lokasi yang
+                    disepakati lewat WhatsApp, tanpa toko fisik.
+                  </p>
+                </div>
+              </div>
             </div>
-            <div className="py-4 md:pl-6">
-              <h3 className="font-heading text-sm font-semibold text-[var(--color-primary)]">
-                Online
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--color-muted)]">
-                Pengerjaan jarak jauh dimungkinkan bila perangkat Anda memenuhi syarat. Syaratnya
-                dibicarakan saat konsultasi, tergantung jenis kendala.
+
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E]">
+                Checklist Persiapan
               </p>
+              <h2 className="mt-2 font-heading text-2xl font-bold text-[#0B1220] sm:text-3xl">
+                Yang Perlu Disiapkan Sebelum Mulai
+              </h2>
+              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {PREPARATION.map((item, idx) => (
+                  <div key={item.title} className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+                    <span className="font-mono text-xs font-semibold text-[#0F766E]">
+                      &mdash; {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="mt-3 font-heading text-base font-bold text-[#0B1220]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#5B6576]">{item.body}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="mt-12">
-          <h2 className="font-heading text-xl font-bold text-[var(--color-primary)]">
-            Sebelum mulai
-          </h2>
-          <ul className="mt-4 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-            {PREPARATION.map((item) => (
-              <li
-                key={item.title}
-                className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-              >
-                <span className="font-heading text-sm font-semibold text-[var(--color-primary)]">
-                  {item.title}
-                </span>
-                <span className="text-sm text-[var(--color-muted)] sm:text-right">{item.body}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="mt-12 border-t border-[var(--color-border)] pt-8">
-          <h2 className="font-heading text-xl font-bold text-[var(--color-primary)]">
-            Mulai dari keluhan Anda
-          </h2>
-          <p className="mt-2 max-w-xl text-sm text-[var(--color-muted)]">
-            Harga final disepakati via WhatsApp sebelum device diserahkan.
-          </p>
-          <Link
-            href="/#konsultasi"
-            className="mt-5 inline-flex h-11 items-center justify-center rounded-[12px] bg-[image:var(--cta-gradient)] px-5 text-sm font-bold text-[#041a14] shadow-[var(--cta-shadow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2"
-          >
-            Konsultasi sekarang
-          </Link>
+        {/* Navy CTA Band */}
+        <section className="band-navy py-16 lg:py-20">
+          <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center lg:px-8">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
+                Siap Memulai?
+              </p>
+              <h2 className="mt-2 font-heading text-2xl font-bold text-white sm:text-3xl">
+                Mulai dari Konsultasi Keluhan Anda
+              </h2>
+              <p className="mt-2 text-sm text-white/75">
+                Harga final selalu disepakati via WhatsApp sebelum perangkat ditangani.
+              </p>
+            </div>
+            <Link href="/#konsultasi" className="btn-pill-inverse shrink-0">
+              <span>Konsultasi Sekarang</span>
+              <IconArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </section>
       </main>
 

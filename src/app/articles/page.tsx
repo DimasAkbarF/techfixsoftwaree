@@ -3,18 +3,17 @@ import Link from "next/link";
 import { getPublishedArticles } from "@/lib/public-data";
 import { PublicHeader } from "@/components/public/public-header";
 import { PublicFooter } from "@/components/public/public-footer";
+import { PageHero } from "@/components/public/page-hero";
 import {
   ArticleCatalog,
   type ArticleCatalogItem,
   type ArticleTopic,
 } from "@/components/public/article-catalog";
-import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumb, pageSeo } from "@/lib/seo";
 import { IconArticle } from "@tabler/icons-react";
 import type { Metadata } from "next";
 
-// ISR: cache 5 menit; admin memanggil revalidatePath saat konten berubah.
 export const revalidate = 300;
 
 export const metadata: Metadata = pageSeo({
@@ -33,7 +32,6 @@ function tanggal(date: Date | string | null) {
   });
 }
 
-// Potong di batas kata; elipsis diserahkan ke line-clamp agar tidak dobel.
 function ringkasan(content: string) {
   const flat = content.replace(/\s+/g, " ").trim();
   return flat.length > 140 ? flat.slice(0, 140).replace(/\s+\S*$/, "") : flat;
@@ -66,21 +64,20 @@ export default async function ArticlesPublicPage() {
   }));
 
   return (
-    <div className="page-canvas min-h-screen">
-      <PublicHeader active="artikel" />
+    <div className="page-canvas min-h-screen bg-white">
+      <PublicHeader active="artikel" overlay />
 
-      <section className="page-header">
-        <div className="relative z-[1] mx-auto max-w-[1200px] px-4 py-10">
-          <h1 className="font-heading text-3xl font-bold tracking-tight text-white">
-            Artikel & Panduan Servis Android
-          </h1>
-          <p className="mt-2 max-w-2xl text-base text-white/75">
-            Informasi teknis seputar penyebab bootloop, cara penanganan brick, dan edukasi software perangkat Android.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="Edukasi & Panduan Teknis"
+        title="Artikel & Panduan Servis Android"
+        description="Catatan teknis langsung dari pengalaman lapangan seputar penyebab bootloop, penanganan EDL 9008, root Magisk/KernelSU, dan perawatan software Android."
+        breadcrumbs={[
+          { label: "Beranda", href: "/" },
+          { label: "Artikel" },
+        ]}
+      />
 
-      <main id="main" className="max-w-[1200px] mx-auto px-4 py-10">
+      <main id="main" className="mx-auto max-w-[1200px] px-4 py-14 lg:px-8 lg:py-20">
         <JsonLd
           data={breadcrumb([
             { name: "Beranda", path: "/" },
@@ -89,18 +86,16 @@ export default async function ArticlesPublicPage() {
         />
 
         {articles.length === 0 ? (
-          <div className="border border-dashed border-[var(--color-border)] rounded-[var(--radius)] p-12 text-center bg-[var(--color-surface)]/85">
-            <IconArticle className="w-10 h-10 text-[var(--color-muted)] mx-auto mb-3" />
-            <h2 className="font-heading text-base font-semibold text-[var(--color-primary)] mb-1">
+          <div className="rounded-3xl border border-dashed border-[#CBD5E1] bg-[#F4F7F6] p-12 text-center">
+            <IconArticle className="mx-auto mb-3 h-10 w-10 text-[#5B6576]" />
+            <h2 className="mb-1 font-heading text-lg font-bold text-[#0B1220]">
               Belum ada artikel yang dipublikasikan
             </h2>
-            <p className="text-sm text-[var(--color-muted)] max-w-sm mx-auto mb-4">
+            <p className="mx-auto mb-5 max-w-sm text-sm text-[#5B6576]">
               Kembali lagi nanti untuk panduan dan artikel terbaru dari tim TechFixSoftware.
             </p>
-            <Link href="/services">
-              <Button variant="outline" size="sm">
-                Lihat Katalog Layanan
-              </Button>
+            <Link href="/services" className="btn-pill-outline-teal">
+              Lihat Katalog Layanan
             </Link>
           </div>
         ) : (

@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumb, pageSeo } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
 
+import { PageHero } from "@/components/public/page-hero";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = pageSeo({
@@ -17,22 +19,21 @@ export const metadata: Metadata = pageSeo({
 
 export default function KetentuanPage() {
   return (
-    <div className="page-canvas min-h-screen">
+    <div className="page-canvas min-h-screen bg-white">
       <PublicHeader />
 
-      <section className="page-header">
-        <div className="relative z-[1] mx-auto max-w-[900px] px-4 py-10 lg:px-8">
-          <h1 className="font-heading text-3xl font-bold tracking-tight text-white">
-            Syarat &amp; Ketentuan Layanan
-          </h1>
-          <p className="mt-2 text-base leading-relaxed text-white/75">
-            Ketentuan teknis, batasan cakupan pengerjaan software, dan tanggung jawab pencadangan
-            data sebelum memulai servis di {SITE_NAME}.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        variant="light"
+        eyebrow="Dokumen Legal"
+        title="Syarat & Ketentuan Layanan"
+        description={`Ketentuan teknis, batasan cakupan pengerjaan software, dan tanggung jawab pencadangan data sebelum memulai servis di ${SITE_NAME}.`}
+        breadcrumbs={[
+          { label: "Beranda", href: "/" },
+          { label: "Syarat & Ketentuan" },
+        ]}
+      />
 
-      <main id="main" className="mx-auto max-w-[900px] space-y-8 px-4 py-10 text-sm leading-relaxed text-[var(--color-fg)] lg:px-8">
+      <main id="main" className="mx-auto max-w-[900px] space-y-8 px-4 py-14 text-sm leading-relaxed text-[#0B1220] lg:px-8">
         <JsonLd
           data={breadcrumb([
             { name: "Beranda", path: "/" },
