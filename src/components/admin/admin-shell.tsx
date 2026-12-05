@@ -249,18 +249,18 @@ export function AdminShell({
                       onClick={onNavigate}
                       title={isCompact ? item.label : undefined}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center justify-between rounded-lg py-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34d399] ${
-                        isCompact ? "justify-center px-0" : "px-2.5"
+                      className={`flex items-center justify-between rounded-xl py-2.5 text-xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] ${
+                        isCompact ? "justify-center px-0" : "px-3"
                       } ${
                         active
-                          ? "bg-[#14b8a6]/15 font-semibold text-[#5eead4] ring-1 ring-inset ring-[#2dd4bf]/25"
+                          ? "bg-[#0F766E] font-semibold text-white shadow-xs"
                           : "font-medium text-slate-300 hover:bg-white/10 hover:text-white"
                       }`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         <Icon
                           className={`h-4 w-4 shrink-0 ${
-                            active ? "text-[#2dd4bf]" : "text-slate-400"
+                            active ? "text-[#2DD4BF]" : "text-slate-400"
                           }`}
                         />
                         {!isCompact && <span className="truncate">{item.label}</span>}
@@ -336,10 +336,10 @@ export function AdminShell({
 
         {/* Workspace Sheet: Full-bleed edge-to-edge on Live Chat, inset Studio card on other admin pages */}
         <div
-          className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white ${
+          className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ${
             isChatFullScreen
-              ? ""
-              : "md:my-2 md:mr-2 md:rounded-xl md:border md:border-white/10 md:shadow-xl"
+              ? "bg-white"
+              : "bg-[#F4F7F6] md:my-2.5 md:mr-2.5 md:rounded-2xl md:border md:border-white/10 md:shadow-2xl"
           }`}
         >
           {/* Integrated SiteHeader */}
@@ -434,11 +434,11 @@ export function AdminShell({
               <button
                 type="button"
                 onClick={() => setCmdkOpen(true)}
-                className="inline-flex h-8 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-600 transition-colors hover:border-teal-300 hover:bg-white hover:text-[#0b1220] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
+                className="inline-flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-[#F4F7F6] px-3.5 text-xs text-[#5B6576] transition-all hover:border-[#0F766E]/50 hover:bg-white hover:text-[#0B1220] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
               >
-                <IconSearch className="h-3.5 w-3.5 shrink-0" />
+                <IconSearch className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" />
                 <span className="hidden sm:inline">Cari cepat...</span>
-                <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 sm:inline">
+                <kbd className="hidden rounded-full border border-[#E2E8F0] bg-white px-2 py-0.5 font-mono text-[10px] text-[#5B6576] sm:inline">
                   Ctrl K
                 </kbd>
               </button>
@@ -447,7 +447,7 @@ export function AdminShell({
               {meta.unreadChatsCount > 0 && !isChatFullScreen && (
                 <Link
                   href="/admin/chats"
-                  className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
+                  className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-rose-200 bg-rose-50 px-3 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
                   <span>{meta.unreadChatsCount} chat baru</span>

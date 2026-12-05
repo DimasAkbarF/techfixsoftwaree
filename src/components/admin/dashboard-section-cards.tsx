@@ -74,7 +74,7 @@ export function DashboardSectionCards({
       {/* Card 1: Omzet Selesai (30H) */}
       <Link
         href="/admin/leads"
-        className="admin-kpi-card group flex flex-col justify-between rounded-xl border border-[#dbe7e4] p-5 shadow-2xs transition-colors hover:border-[#0d9488]/60"
+        className="admin-kpi-card group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0F766E]/45 hover:shadow-md"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-slate-500">Omzet Selesai (30H)</span>
@@ -115,7 +115,7 @@ export function DashboardSectionCards({
       {/* Card 2: Pipeline Terjadwal */}
       <Link
         href="/admin/leads"
-        className="admin-kpi-card group flex flex-col justify-between rounded-xl border border-[#dbe7e4] p-5 shadow-2xs transition-colors hover:border-[#0d9488]/60"
+        className="admin-kpi-card group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0F766E]/45 hover:shadow-md"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-slate-500">Pipeline Terjadwal</span>
@@ -141,7 +141,7 @@ export function DashboardSectionCards({
       {/* Card 3: Lead Masuk (30H) */}
       <Link
         href="/admin/leads"
-        className="admin-kpi-card group flex flex-col justify-between rounded-xl border border-[#dbe7e4] p-5 shadow-2xs transition-colors hover:border-[#0d9488]/60"
+        className="admin-kpi-card group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0F766E]/45 hover:shadow-md"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-slate-500">Lead Masuk (30H)</span>
@@ -182,7 +182,7 @@ export function DashboardSectionCards({
       {/* Card 4: Closing Rate & Live CS */}
       <Link
         href="/admin/chats"
-        className="admin-kpi-card group flex flex-col justify-between rounded-xl border border-[#dbe7e4] p-5 shadow-2xs transition-colors hover:border-[#0d9488]/60"
+        className="admin-kpi-card group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0F766E]/45 hover:shadow-md"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-slate-500">Closing Rate &amp; CS</span>
