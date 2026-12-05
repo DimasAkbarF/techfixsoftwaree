@@ -1,31 +1,43 @@
 import * as React from "react";
 import { requireAdminSession } from "@/lib/admin-auth";
 import { cleanupExpiredChatSessions } from "@/lib/chat-session";
+import { getCachedAdminServices } from "@/lib/admin-data";
+import { getEffectiveQuickTemplates } from "@/lib/quick-templates";
 import { prisma } from "@/lib/prisma";
 import { ChatInbox, type AdminChatSummary } from "./chat-inbox";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminChatsPage() {
+export default async function AdminChatsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session?: string }>;
+}) {
   await requireAdminSession();
   await cleanupExpiredChatSessions();
 
-  const sessions = await prisma.chatSession.findMany({
-    orderBy: { lastMessageAt: "desc" },
-    take: 60,
-    include: {
-      messages: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        select: {
-          id: true,
-          sender: true,
-          text: true,
-          createdAt: true,
+  const [{ session: initialSessionId }, sessions, templates, services] = await Promise.all([
+    searchParams,
+    prisma.chatSession.findMany({
+      orderBy: { lastMessageAt: "desc" },
+      take: 60,
+      include: {
+        lead: { select: { id: true, status: true } },
+        messages: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: {
+            id: true,
+            sender: true,
+            text: true,
+            createdAt: true,
+          },
         },
       },
-    },
-  });
+    }),
+    getEffectiveQuickTemplates("LIVE_CHAT"),
+    getCachedAdminServices(),
+  ]);
 
   const initialSessions: AdminChatSummary[] = sessions.map((item) => ({
     id: item.id,
@@ -37,6 +49,7 @@ export default async function AdminChatsPage() {
     unreadByAdmin: item.unreadByAdmin,
     lastMessageAt: item.lastMessageAt.toISOString(),
     createdAt: item.createdAt.toISOString(),
+    linkedLead: item.lead ? { id: item.lead.id, status: item.lead.status } : null,
     lastMessage: item.messages[0]
       ? {
           id: item.messages[0].id,
@@ -48,17 +61,11 @@ export default async function AdminChatsPage() {
   }));
 
   return (
-    <div className="space-y-6">
-      <div className="border-b border-[var(--color-border)] pb-4">
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-[var(--color-primary)]">
-          Live Chat CS
-        </h1>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">
-          Balas pesan customer dari website secara langsung di sini atau cukup Reply notifikasi di Telegram.
-        </p>
-      </div>
-
-      <ChatInbox initialSessions={initialSessions} />
-    </div>
+    <ChatInbox
+      initialSessions={initialSessions}
+      initialSelectedId={initialSessionId}
+      templates={templates}
+      services={services.map((s) => ({ id: s.id, name: s.name }))}
+    />
   );
 }

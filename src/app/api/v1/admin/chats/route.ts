@@ -24,6 +24,7 @@ export async function GET() {
       orderBy: { lastMessageAt: "desc" },
       take: 60,
       include: {
+        lead: { select: { id: true, status: true } },
         messages: {
           orderBy: { createdAt: "desc" },
           take: 1,
@@ -47,6 +48,7 @@ export async function GET() {
       unreadByAdmin: item.unreadByAdmin,
       lastMessageAt: item.lastMessageAt.toISOString(),
       createdAt: item.createdAt.toISOString(),
+      linkedLead: item.lead ? { id: item.lead.id, status: item.lead.status } : null,
       lastMessage: item.messages[0]
         ? {
             id: item.messages[0].id,

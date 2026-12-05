@@ -27,6 +27,29 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const chatSession = await prisma.chatSession.findUnique({
       where: { id },
       include: {
+        lead: {
+          select: {
+            id: true,
+            name: true,
+            phone: true,
+            deviceType: true,
+            complaint: true,
+            status: true,
+            serviceId: true,
+            service: { select: { id: true, name: true } },
+            serviceMode: true,
+            agreedPrice: true,
+            paymentStatus: true,
+            paidAmount: true,
+            paymentMethod: true,
+            warrantyDays: true,
+            warrantyUntil: true,
+            completedAt: true,
+            createdAt: true,
+            refCode: true,
+            adminNote: true,
+          },
+        },
         messages: {
           orderBy: { createdAt: "asc" },
           select: {
@@ -56,6 +79,16 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       });
     }
 
+    const repeatPhone = chatSession.lead?.phone || chatSession.customerPhone;
+    const previousLeadsCount = repeatPhone
+      ? await prisma.lead.count({
+          where: {
+            phone: repeatPhone,
+            ...(chatSession.lead?.id ? { id: { not: chatSession.lead.id } } : {}),
+          },
+        })
+      : 0;
+
     return NextResponse.json({
       success: true,
       data: {
@@ -67,6 +100,34 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         status: chatSession.status,
         unreadByAdmin: 0,
         lastMessageAt: chatSession.lastMessageAt.toISOString(),
+        previousLeadsCount,
+        linkedLead: chatSession.lead
+          ? {
+              id: chatSession.lead.id,
+              name: chatSession.lead.name,
+              phone: chatSession.lead.phone,
+              deviceType: chatSession.lead.deviceType,
+              complaint: chatSession.lead.complaint,
+              status: chatSession.lead.status,
+              serviceId: chatSession.lead.serviceId,
+              serviceName: chatSession.lead.service?.name || "Konsultasi Umum",
+              serviceMode: chatSession.lead.serviceMode,
+              agreedPrice: chatSession.lead.agreedPrice,
+              paymentStatus: chatSession.lead.paymentStatus,
+              paidAmount: chatSession.lead.paidAmount,
+              paymentMethod: chatSession.lead.paymentMethod,
+              warrantyDays: chatSession.lead.warrantyDays,
+              warrantyUntil: chatSession.lead.warrantyUntil
+                ? chatSession.lead.warrantyUntil.toISOString()
+                : null,
+              completedAt: chatSession.lead.completedAt
+                ? chatSession.lead.completedAt.toISOString()
+                : null,
+              createdAt: chatSession.lead.createdAt.toISOString(),
+              refCode: chatSession.lead.refCode,
+              adminNote: chatSession.lead.adminNote,
+            }
+          : null,
         messages: chatSession.messages.map((m) => ({
           id: m.id,
           sender: m.sender,
