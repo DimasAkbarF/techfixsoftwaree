@@ -4,16 +4,28 @@ import { prisma } from "@/lib/prisma";
 import { ADMIN_CACHE_TAGS } from "@/lib/admin-data";
 import { getAdminSession } from "@/lib/admin-auth";
 import { z } from "zod";
-import { LeadStatus, Prisma } from "@prisma/client";
-import { formatRupiah } from "@/lib/phone";
+import { LeadStatus, PaymentStatus, Prisma, ServiceMode } from "@prisma/client";
+import { formatRupiah, normalizePhone } from "@/lib/phone";
+import { computeWarrantyUntil, formatShortIdDate, PAYMENT_STATUS_META } from "@/lib/service-receipt";
 
 export const dynamic = "force-dynamic";
 
 const patchLeadSchema = z.object({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(100).optional(),
+  phone: z.string().trim().max(24).optional().nullable(),
+  deviceType: z.string().trim().min(2, "Tipe perangkat minimal 2 karakter").max(120).optional(),
+  complaint: z.string().trim().min(2, "Keluhan minimal 2 karakter").max(1000).optional(),
+  serviceId: z.string().trim().optional().nullable(),
+  serviceMode: z.nativeEnum(ServiceMode).optional(),
   status: z.nativeEnum(LeadStatus).optional(),
-  adminNote: z.string().optional().nullable(),
+  adminNote: z.string().max(1500).optional().nullable(),
   nextFollowUpAt: z.string().datetime().optional().nullable(),
   agreedPrice: z.number().int().nonnegative().optional().nullable(),
+  paymentStatus: z.nativeEnum(PaymentStatus).optional(),
+  paidAmount: z.number().int().nonnegative().optional().nullable(),
+  paymentMethod: z.string().trim().max(60).optional().nullable(),
+  warrantyDays: z.number().int().min(0).max(365).optional().nullable(),
+  warrantyUntil: z.string().datetime().optional().nullable(),
 });
 
 const leadInclude = {
@@ -81,12 +93,9 @@ export async function PATCH(
     );
   }
 
-  if (
-    validation.data.status === undefined &&
-    validation.data.adminNote === undefined &&
-    validation.data.nextFollowUpAt === undefined &&
-    validation.data.agreedPrice === undefined
-  ) {
+  const data = validation.data;
+  const hasAnyField = Object.values(data).some((v) => v !== undefined);
+  if (!hasAnyField) {
     return NextResponse.json(
       {
         success: false,
@@ -116,48 +125,110 @@ export async function PATCH(
     );
   }
 
-  const updateData: {
-    status?: LeadStatus;
-    adminNote?: string | null;
-    nextFollowUpAt?: Date | null;
-    agreedPrice?: number | null;
-    contactedAt?: Date;
-  } = {};
+  const updateData: Prisma.LeadUncheckedUpdateInput = {};
   const activities: Prisma.LeadActivityCreateManyInput[] = [];
+  const detailChanges: string[] = [];
 
-  if (validation.data.status !== undefined) {
-    updateData.status = validation.data.status;
+  if (data.name !== undefined && data.name !== existingLead.name) {
+    updateData.name = data.name;
+    detailChanges.push(`Nama → ${data.name}`);
+  }
 
-    // Critical requirement (DATABASE.md §3.2, FEATURES.md F-08, TASKS.md TASK-09):
-    // "contactedAt diisi saat status pertama kali menjadi CONTACTED dan tidak ditimpa pada perubahan berikutnya"
-    if (validation.data.status === "CONTACTED" && !existingLead.contactedAt) {
+  if (data.phone !== undefined) {
+    const cleanPhone = data.phone ? normalizePhone(data.phone) : null;
+    if (cleanPhone !== existingLead.phone) {
+      updateData.phone = cleanPhone || null;
+      detailChanges.push(`WA → ${cleanPhone || "kosong"}`);
+    }
+  }
+
+  if (data.deviceType !== undefined && data.deviceType !== existingLead.deviceType) {
+    updateData.deviceType = data.deviceType;
+    detailChanges.push(`Perangkat → ${data.deviceType}`);
+  }
+
+  if (data.complaint !== undefined && data.complaint !== existingLead.complaint) {
+    updateData.complaint = data.complaint;
+    detailChanges.push("Keluhan diperbarui");
+  }
+
+  if (data.serviceId !== undefined) {
+    const cleanServiceId = data.serviceId && data.serviceId.length > 0 ? data.serviceId : null;
+    if (cleanServiceId) {
+      const exists = await prisma.service.findUnique({
+        where: { id: cleanServiceId },
+        select: { id: true, name: true },
+      });
+      if (!exists) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: { code: "VALIDATION_ERROR", message: "Layanan tidak ditemukan" },
+          },
+          { status: 422 }
+        );
+      }
+      if (cleanServiceId !== existingLead.serviceId) {
+        updateData.serviceId = cleanServiceId;
+        detailChanges.push(`Layanan → ${exists.name}`);
+      }
+    } else if (existingLead.serviceId !== null) {
+      updateData.serviceId = null;
+      detailChanges.push("Layanan → Konsultasi Umum");
+    }
+  }
+
+  if (data.serviceMode !== undefined && data.serviceMode !== existingLead.serviceMode) {
+    updateData.serviceMode = data.serviceMode;
+    detailChanges.push(`Mode → ${data.serviceMode}`);
+  }
+
+  if (detailChanges.length > 0) {
+    activities.push({
+      leadId: id,
+      kind: "DETAILS",
+      message: detailChanges.join(" · "),
+    });
+  }
+
+  const effectiveCompletedAt =
+    data.status === LeadStatus.DONE && !existingLead.completedAt
+      ? new Date()
+      : existingLead.completedAt;
+
+  if (data.status !== undefined) {
+    updateData.status = data.status;
+
+    if (data.status === LeadStatus.CONTACTED && !existingLead.contactedAt) {
       updateData.contactedAt = new Date();
     }
 
-    if (validation.data.status !== existingLead.status) {
+    if (data.status === LeadStatus.DONE && !existingLead.completedAt) {
+      updateData.completedAt = effectiveCompletedAt;
+    }
+
+    if (data.status !== existingLead.status) {
       activities.push({
         leadId: id,
         kind: "STATUS",
-        message: `Status: ${existingLead.status} → ${validation.data.status}`,
+        message: `Status: ${existingLead.status} → ${data.status}`,
       });
     }
   }
 
-  if (validation.data.adminNote !== undefined) {
-    updateData.adminNote = validation.data.adminNote;
-    if (validation.data.adminNote) {
+  if (data.adminNote !== undefined) {
+    updateData.adminNote = data.adminNote;
+    if (data.adminNote && data.adminNote !== existingLead.adminNote) {
       activities.push({
         leadId: id,
         kind: "NOTE",
-        message: validation.data.adminNote,
+        message: data.adminNote,
       });
     }
   }
 
-  if (validation.data.nextFollowUpAt !== undefined) {
-    const next = validation.data.nextFollowUpAt
-      ? new Date(validation.data.nextFollowUpAt)
-      : null;
+  if (data.nextFollowUpAt !== undefined) {
+    const next = data.nextFollowUpAt ? new Date(data.nextFollowUpAt) : null;
     updateData.nextFollowUpAt = next;
     activities.push({
       leadId: id,
@@ -166,16 +237,98 @@ export async function PATCH(
     });
   }
 
-  if (validation.data.agreedPrice !== undefined) {
-    updateData.agreedPrice = validation.data.agreedPrice;
+  const effectivePrice =
+    data.agreedPrice !== undefined ? data.agreedPrice : existingLead.agreedPrice;
+
+  if (data.agreedPrice !== undefined && data.agreedPrice !== existingLead.agreedPrice) {
+    updateData.agreedPrice = data.agreedPrice;
     activities.push({
       leadId: id,
       kind: "PRICE",
       message:
-        validation.data.agreedPrice === null
+        data.agreedPrice === null
           ? "Harga kesepakatan dihapus"
-          : `Harga kesepakatan: ${formatRupiah(validation.data.agreedPrice)}`,
+          : `Harga kesepakatan: ${formatRupiah(data.agreedPrice)}`,
     });
+  }
+
+  const paymentChanged =
+    data.paymentStatus !== undefined ||
+    data.paidAmount !== undefined ||
+    data.paymentMethod !== undefined;
+
+  if (paymentChanged) {
+    const nextPayStatus = data.paymentStatus ?? existingLead.paymentStatus;
+    updateData.paymentStatus = nextPayStatus;
+
+    let nextPaidAmount =
+      data.paidAmount !== undefined ? data.paidAmount : existingLead.paidAmount;
+    let nextMethod =
+      data.paymentMethod !== undefined ? data.paymentMethod : existingLead.paymentMethod;
+
+    if (nextPayStatus === PaymentStatus.UNPAID) {
+      nextPaidAmount = null;
+      nextMethod = null;
+    } else if (
+      nextPayStatus === PaymentStatus.PAID &&
+      (nextPaidAmount === null || nextPaidAmount === undefined) &&
+      effectivePrice
+    ) {
+      nextPaidAmount = effectivePrice;
+    }
+
+    updateData.paidAmount = nextPaidAmount;
+    updateData.paymentMethod = nextMethod || null;
+
+    const payLabel = PAYMENT_STATUS_META[nextPayStatus]?.label || nextPayStatus;
+    const paySummary = [
+      `Pembayaran: ${payLabel}`,
+      nextPaidAmount ? formatRupiah(nextPaidAmount) : null,
+      nextMethod ? `via ${nextMethod}` : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    activities.push({
+      leadId: id,
+      kind: "PAYMENT",
+      message: paySummary,
+    });
+  }
+
+  const nextWarrantyDays =
+    data.warrantyDays !== undefined ? data.warrantyDays : existingLead.warrantyDays;
+
+  if (data.warrantyDays !== undefined || data.warrantyUntil !== undefined) {
+    const normalizedDays = nextWarrantyDays && nextWarrantyDays > 0 ? nextWarrantyDays : null;
+    updateData.warrantyDays = normalizedDays;
+
+    let nextUntil: Date | null = null;
+    if (data.warrantyUntil !== undefined) {
+      nextUntil = data.warrantyUntil ? new Date(data.warrantyUntil) : null;
+    } else if (normalizedDays) {
+      const base = effectiveCompletedAt ?? new Date();
+      nextUntil = computeWarrantyUntil(base, normalizedDays);
+    }
+
+    updateData.warrantyUntil = nextUntil;
+    activities.push({
+      leadId: id,
+      kind: "WARRANTY",
+      message: normalizedDays
+        ? `Garansi software: ${normalizedDays} hari${
+            nextUntil ? ` (s/d ${formatShortIdDate(nextUntil)})` : ""
+          }`
+        : "Garansi software dihapus",
+    });
+  } else if (
+    data.status === LeadStatus.DONE &&
+    !existingLead.warrantyUntil &&
+    existingLead.warrantyDays &&
+    existingLead.warrantyDays > 0
+  ) {
+    const base = effectiveCompletedAt ?? new Date();
+    updateData.warrantyUntil = computeWarrantyUntil(base, existingLead.warrantyDays);
   }
 
   try {

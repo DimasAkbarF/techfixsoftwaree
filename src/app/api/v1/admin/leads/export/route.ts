@@ -6,16 +6,26 @@ export const dynamic = "force-dynamic";
 
 const HEADERS = [
   "ID",
+  "Ref Code",
+  "Sumber",
+  "Halaman Asal",
   "Nama",
   "WhatsApp",
   "Device",
   "Keluhan",
   "Layanan",
+  "Mode Servis",
   "Status",
   "Harga Kesepakatan",
+  "Status Bayar",
+  "Nominal Dibayar",
+  "Metode Bayar",
+  "Garansi (Hari)",
+  "Garansi s/d",
   "Follow-up",
   "Masuk",
   "Pertama Dihubungi",
+  "Selesai Pada",
   "Catatan Admin",
 ];
 
@@ -50,16 +60,26 @@ export async function GET() {
   const rows = leads.map((lead) =>
     [
       lead.id,
+      lead.refCode,
+      lead.source,
+      lead.landingPage,
       lead.name,
       lead.phone,
       lead.deviceType,
       lead.complaint,
       lead.service?.name || "Konsultasi Umum",
+      lead.serviceMode,
       lead.status,
       lead.agreedPrice,
+      lead.paymentStatus,
+      lead.paidAmount,
+      lead.paymentMethod,
+      lead.warrantyDays,
+      toLocalString(lead.warrantyUntil),
       toLocalString(lead.nextFollowUpAt),
       toLocalString(lead.createdAt),
       toLocalString(lead.contactedAt),
+      toLocalString(lead.completedAt),
       lead.adminNote,
     ]
       .map(csvCell)
