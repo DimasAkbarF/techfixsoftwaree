@@ -731,16 +731,16 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
           id="tfs-chat-panel"
           role="dialog"
           aria-label="Asisten TechFixSoftware"
-          className="mb-3 flex w-[calc(100vw-1.5rem)] max-w-[390px] flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white shadow-[0_24px_60px_-16px_rgba(11,18,32,0.34)]"
+          className="animate-tab-in mb-3 flex w-[calc(100vw-1.5rem)] max-w-[392px] flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-[0_28px_70px_-12px_rgba(11,18,32,0.38)]"
         >
           {/* Header tunggal: avatar Dimas saat mode LIVE_CS atau pre-chat CS */}
-          <header className="relative flex items-center justify-between gap-3 bg-[#0B1220] px-4 py-3.5 text-white">
+          <header className="relative flex items-center justify-between gap-3 bg-[#0B1220] px-5 py-4 text-white">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 65% 120% at 0% 100%, rgba(16,185,129,0.28), transparent 70%)",
+                  "radial-gradient(ellipse 65% 120% at 0% 100%, rgba(13,148,136,0.32), transparent 70%)",
               }}
             />
             <div className="relative flex items-center gap-3">
@@ -751,7 +751,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                   T
                   <span
                     aria-hidden="true"
-                    className="ml-0.5 inline-block h-2 w-2 rounded-[2px] bg-[#14B8A6]"
+                    className="ml-0.5 inline-block h-2 w-2 rounded-[2px] bg-[#2DD4BF]"
                   />
                 </div>
               )}
@@ -762,31 +762,31 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                     ? CS_DISPLAY_NAME
                     : "TechFixSoftware"}
                 </p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#cbd5e1]">
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/75">
                   {mode !== "LIVE_CS" && !showPreChatForm && (
                     <span
                       aria-hidden="true"
-                      className={`inline-block h-2 w-2 rounded-full bg-[#34d399] ${
+                      className={`inline-block h-2 w-2 rounded-full bg-[#2DD4BF] ${
                         botTyping ? "animate-ping" : ""
                       }`}
                     />
                   )}
                   {connectingCs ? (
-                    <span className="font-medium text-[#6EE7B7]">Menghubungkan ke Dimas...</span>
+                    <span className="font-medium text-[#2DD4BF]">Menghubungkan ke Dimas...</span>
                   ) : showCsTypingBubble ? (
-                    <span className="font-medium text-[#6EE7B7]">Sedang mengetik...</span>
+                    <span className="font-medium text-[#2DD4BF]">Sedang mengetik...</span>
                   ) : botTyping ? (
-                    <span className="font-medium text-[#6EE7B7]">Sedang mengetik...</span>
+                    <span className="font-medium text-[#2DD4BF]">Sedang mengetik...</span>
                   ) : mode === "LIVE_CS" ? (
                     sessionShortCode ? (
-                      <span className="font-medium text-[#6EE7B7]">
+                      <span className="font-medium text-[#2DD4BF]">
                         Online &middot; #{sessionShortCode}
                       </span>
                     ) : (
-                      <span className="font-medium text-[#6EE7B7]">Online &middot; Siap membantu</span>
+                      <span className="font-medium text-[#2DD4BF]">Online &middot; Siap membantu</span>
                     )
                   ) : showPreChatForm ? (
-                    <span className="font-medium text-[#6EE7B7]">Isi data sebelum chat CS</span>
+                    <span className="font-medium text-[#2DD4BF]">Isi data sebelum chat CS</span>
                   ) : (
                     <span>Online &middot; siap membantu</span>
                   )}
@@ -801,9 +801,9 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                 launcherRef.current?.focus();
               }}
               aria-label="Tutup jendela chat"
-              className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7]"
+              className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white/85 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF]"
             >
-              <IconX className="h-5 w-5" />
+              <IconX className="h-4 w-4" />
             </button>
           </header>
 
@@ -827,13 +827,13 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                 return (
                   <div key={item.id} className="flex flex-col items-end gap-1">
                     <div
-                      className={`max-w-[82%] rounded-2xl rounded-br-sm bg-[image:var(--cta-gradient)] px-3.5 py-2.5 text-sm font-medium leading-relaxed text-[#041a14] shadow-xs ${
+                      className={`max-w-[82%] rounded-2xl rounded-br-sm bg-[#0F766E] px-3.5 py-2.5 text-sm font-medium leading-relaxed text-white shadow-xs ${
                         item.pending ? "opacity-75" : ""
                       }`}
                     >
                       <p className="whitespace-pre-wrap break-words">{item.text}</p>
                       {(item.pending || item.failed || (mode === "LIVE_CS" && item.time)) && (
-                        <span className="mt-1 block text-right text-[10px] text-[#041a14]/70">
+                        <span className="mt-1 block text-right text-[10px] text-white/75">
                           {item.pending
                             ? "Mengirim..."
                             : item.failed
@@ -903,9 +903,9 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                             type="button"
                             disabled={connectingCs}
                             onClick={() => openPreChatForm(item.sourceUserText)}
-                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#0B1220] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:opacity-50"
+                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#0B1220] px-3.5 text-xs font-semibold text-white transition-all hover:bg-[#0F766E] active:scale-[0.98] disabled:opacity-50"
                           >
-                            <IconHeadset className="h-4 w-4 shrink-0 text-[#6EE7B7]" />
+                            <IconHeadset className="h-4 w-4 shrink-0 text-[#2DD4BF]" />
                             Chat dengan CS
                           </button>
                         )}
@@ -920,7 +920,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                                 ? `Tanya via Bot FAQ lalu klik WA: "${item.sourceUserText}"`
                                 : `Klik "${item.whatsappLabel || "Lanjut ke WhatsApp"}" dari Bot FAQ`
                             }
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0D9488]"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0F766E] px-3.5 text-xs font-semibold text-white transition-all hover:bg-[#0D9488] active:scale-[0.98]"
                           >
                             <IconBrandWhatsapp className="h-4 w-4 shrink-0" />
                             {item.whatsappLabel || "Lanjut ke WhatsApp"}
@@ -943,7 +943,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
             {showPreChatForm && mode === "BOT" && (
               <form
                 onSubmit={handlePreChatSubmit}
-                className="rounded-xl border border-[#0F766E]/25 bg-white p-3.5 shadow-xs"
+                className="animate-tab-in rounded-2xl border border-[#0F766E]/25 bg-white p-4 shadow-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-heading text-xs font-bold uppercase tracking-[0.04em] text-[var(--color-primary)]">
@@ -1040,9 +1040,9 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                 <button
                   type="submit"
                   disabled={connectingCs}
-                  className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0B1220] text-xs font-semibold text-white transition-colors hover:bg-[#0F766E] disabled:opacity-50"
+                  className="mt-3 flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#0F766E] text-xs font-semibold text-white transition-all hover:bg-[#0D9488] active:scale-[0.98] disabled:opacity-50"
                 >
-                  <IconHeadset className="h-3.5 w-3.5 text-[#6EE7B7]" />
+                  <IconHeadset className="h-4 w-4 text-[#2DD4BF]" />
                   {connectingCs ? "Menghubungkan ke Dimas..." : "Mulai Chat dengan Dimas"}
                 </button>
               </form>
@@ -1093,9 +1093,9 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                   type="button"
                   disabled={connectingCs}
                   onClick={() => openPreChatForm()}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0B1220] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0F766E] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#0B1220] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#0F766E] active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                 >
-                  <IconHeadset className="h-3.5 w-3.5 shrink-0 text-[#6EE7B7]" />
+                  <IconHeadset className="h-3.5 w-3.5 shrink-0 text-[#2DD4BF]" />
                   Chat langsung dengan CS
                 </button>
               </div>
@@ -1106,7 +1106,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
           {!showPreChatForm && (
             <form
               onSubmit={handleFormSubmit}
-              className="border-t border-[var(--color-border)] bg-white px-3 pb-2.5 pt-3"
+              className="border-t border-[#E2E8F0] bg-white px-3.5 pb-3 pt-3"
             >
               {liveError && (
                 <p className="mb-2 text-xs font-medium text-[var(--color-danger)]">
@@ -1122,35 +1122,35 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                   placeholder={mode === "LIVE_CS" ? "Tulis pesan ke Dimas..." : "Tulis pesan..."}
                   maxLength={mode === "LIVE_CS" ? 600 : 400}
                   aria-label="Tulis pesan"
-                  className="h-11 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-fg)] placeholder:text-[var(--color-muted)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/20"
+                  className="h-11 flex-1 rounded-full border border-[#CBD5E1] bg-[#F4F7F6] px-4 text-sm text-[#0B1220] placeholder:text-[#5B6576] transition-colors focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
                 />
                 <button
                   type="submit"
                   disabled={isBusy || !input.trim()}
                   aria-label="Kirim pesan"
-                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#0B1220] text-white transition-colors hover:bg-[#0F766E] disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-1"
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0F766E] text-white transition-all hover:bg-[#0D9488] active:scale-95 disabled:cursor-not-allowed disabled:bg-[#CBD5E1] disabled:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-1"
                 >
                   <IconArrowUpRight className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--color-muted)]">
+              <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#5B6576]">
                 {mode === "LIVE_CS" ? (
                   <>
                     <span>
-                      Terhubung ke <strong className="text-[var(--color-primary)]">Dimas (CS)</strong>
+                      Terhubung ke <strong className="text-[#0B1220]">Dimas (CS)</strong>
                     </span>
                     <button
                       type="button"
                       onClick={() => resetLiveSession(false, "Anda kembali ke Asisten FAQ.")}
-                      className="cursor-pointer font-semibold text-[var(--color-accent)] hover:underline"
+                      className="cursor-pointer font-semibold text-[#0F766E] hover:underline"
                     >
                       Tanya Bot FAQ
                     </button>
                   </>
                 ) : (
                   <span className="w-full text-center">
-                    Asisten <strong className="text-[var(--color-primary)]">TechFixSoftware</strong>
+                    Asisten <strong className="text-[#0B1220]">TechFixSoftware</strong>
                   </span>
                 )}
               </div>
@@ -1159,7 +1159,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
         </section>
       )}
 
-      {/* Floating launcher stack: WhatsApp + Chat */}
+      {/* Floating launcher stack: WhatsApp + Chat (seragam rounded-full & kontras di semua surface) */}
       <div className="flex flex-col items-end gap-2.5">
         {!open && directWhatsappUrl && (
           <TrackedWaLink
@@ -1168,7 +1168,7 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
             complaintHint="Klik tombol WhatsApp melayang (floating button)"
             title="Chat WhatsApp"
             aria-label="Chat WhatsApp TechFixSoftware"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#15803D] text-white shadow-[0_10px_28px_rgba(21,128,61,0.38)] transition-all duration-150 hover:scale-[1.03] hover:bg-[#166534] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34d399] focus-visible:ring-offset-2 sm:h-14 sm:w-14"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#15803D] text-white shadow-[0_10px_28px_rgba(21,128,61,0.36)] ring-2 ring-white/25 transition-all duration-150 hover:scale-[1.04] hover:bg-[#166534] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:ring-offset-2 sm:h-14 sm:w-14"
           >
             <IconBrandWhatsapp className="h-6 w-6 shrink-0" stroke={1.9} />
           </TrackedWaLink>
@@ -1180,7 +1180,12 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
           aria-expanded={open}
           aria-controls="tfs-chat-panel"
           aria-label={open ? "Tutup jendela chat" : "Buka chat TechFixSoftware"}
-          className="relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl bg-[image:var(--cta-gradient)] text-[#041a14] shadow-[0_10px_28px_rgba(16,185,129,0.36)] transition-transform duration-150 hover:scale-[1.03] hover:brightness-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 sm:h-14 sm:w-14"
+          className={[
+            "relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full shadow-[0_12px_30px_rgba(11,18,32,0.36)] ring-2 ring-white/25 transition-all duration-150 hover:scale-[1.04] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2DD4BF] focus-visible:ring-offset-2 sm:h-14 sm:w-14",
+            open
+              ? "bg-[#0B1220] text-white hover:bg-[#0F766E]"
+              : "bg-[#0B1220] text-[#2DD4BF] hover:bg-[#0F766E] hover:text-white",
+          ].join(" ")}
         >
           {open ? (
             <IconX className="h-6 w-6" stroke={2.25} />
