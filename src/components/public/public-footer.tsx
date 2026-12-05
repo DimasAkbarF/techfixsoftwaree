@@ -1,17 +1,22 @@
 import Link from "next/link";
-import { IconArrowRight, IconMessageExclamation } from "@tabler/icons-react";
+import { IconArrowRight, IconClock, IconMapPin } from "@tabler/icons-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ChatAssistantLazy } from "@/components/public/chat-assistant-lazy";
+import { TelegramSecurityNotice } from "@/components/public/telegram-security-notice";
 import { getPublicSiteSetting } from "@/lib/public-data";
 
-const SITE_NAV = [
+const PRIMARY_LINKS = [
   { href: "/", label: "Beranda" },
-  { href: "/services", label: "Katalog Layanan" },
-  { href: "/kontak", label: "Kontak & Konsultasi" },
-  { href: "/diagnosa", label: "Diagnosa Cepat" },
-  { href: "/cek-servis", label: "Cek Status Servis" },
+  { href: "/services", label: "Layanan" },
+  { href: "/cara-kerja", label: "Cara Kerja" },
+  { href: "/diagnosa", label: "Diagnosa" },
   { href: "/articles", label: "Artikel" },
   { href: "/testimonials", label: "Testimoni" },
+  { href: "/kontak", label: "Kontak" },
+];
+
+const SECONDARY_LINKS = [
+  { href: "/cek-servis", label: "Cek Status Servis" },
   { href: "/tentang", label: "Tentang Kami" },
   { href: "/privasi", label: "Kebijakan Privasi" },
   { href: "/ketentuan", label: "Syarat & Ketentuan" },
@@ -20,94 +25,101 @@ const SITE_NAV = [
 export async function PublicFooter() {
   const setting = await getPublicSiteSetting();
   const whatsappNumber = setting?.whatsappNumber ?? null;
+
   return (
     <>
-    <footer className="public-footer border-t border-white/10">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-6 gap-y-8 px-4 py-12 md:grid-cols-[2fr_1fr_1fr] md:gap-10 lg:px-8">
-        <div className="col-span-2 max-w-sm md:col-span-1">
-          <BrandLogo className="h-10" light />
-          <p className="mt-2.5 text-sm leading-relaxed text-white/70">
-            Servis software Android dari rumah. Semua pengerjaan diawali konsultasi WhatsApp dan
-            perjanjian, tanpa toko fisik.
-          </p>
-        </div>
+      <footer className="public-footer">
+        <div className="mx-auto max-w-[1200px] px-4 pt-16 pb-10 lg:px-8 lg:pt-20">
+          {/* Top 3-Zone Grid (computer-repair-128 signature accent footer) */}
+          <div className="grid grid-cols-1 gap-10 pb-12 lg:grid-cols-12 lg:gap-8">
+            {/* Zone 1: Brand & Pitch */}
+            <div className="lg:col-span-4">
+              <Link href="/" className="inline-block">
+                <BrandLogo className="h-10" light />
+              </Link>
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/85">
+                Spesialis servis software Android jarak jauh (remote) se-Indonesia sejak 2025.
+                Bootloop, unbrick EDL 9008, root Magisk/KernelSU, hingga custom ROM secara transparan.
+              </p>
+            </div>
 
-        <nav aria-label="Navigasi footer">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#34d399]">
-            Halaman
-          </p>
-          <ul className="mt-3 space-y-2 text-sm">
-            {SITE_NAV.map((item) => (
-              <li key={item.href}>
+            {/* Zone 2: Horizontal Primary Nav + Operational Info */}
+            <div className="lg:col-span-5">
+              <nav aria-label="Navigasi footer utama" className="flex flex-wrap gap-x-6 gap-y-2.5">
+                {PRIMARY_LINKS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={true}
+                    className="text-sm font-semibold text-white transition-opacity hover:opacity-80"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="mt-7 grid grid-cols-1 gap-4 border-t border-white/20 pt-6 text-sm text-white/90 sm:grid-cols-2">
+                <div className="flex items-start gap-2.5">
+                  <IconMapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/80" />
+                  <div>
+                    <p className="font-semibold text-white">Cakupan Layanan</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-white/80">
+                      Remote se-Indonesia (AnyDesk / UltraViewer) &amp; area Rangkasbitung.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <IconClock className="mt-0.5 h-4 w-4 shrink-0 text-white/80" />
+                  <div>
+                    <p className="font-semibold text-white">Jam Operasional</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-white/80">
+                      Setiap hari, 08.00 – 22.00 WIB. Biaya mulai Rp50.000.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Zone 3: Quick Consultation CTA */}
+            <div className="lg:col-span-3">
+              <p className="font-heading text-base font-bold text-white">
+                Butuh Bantuan Cepat?
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-white/85">
+                Konsultasikan tipe HP &amp; kendala Anda dulu. Harga disepakati sebelum proses dimulai.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link href="/kontak" className="btn-pill-inverse !min-h-[44px] !px-5 !text-sm">
+                  <span>Konsultasi WA</span>
+                  <IconArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Security Notice Strip */}
+          <div className="pb-6">
+            <TelegramSecurityNotice variant="compact" />
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="flex flex-col items-start justify-between gap-4 border-t border-white/20 pt-6 pb-14 text-xs text-white/80 sm:flex-row sm:items-center sm:pb-0">
+            <p>&copy; {new Date().getFullYear()} TechFixSoftware. All rights reserved.</p>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              {SECONDARY_LINKS.map((item) => (
                 <Link
+                  key={item.href}
                   href={item.href}
-                  prefetch={true}
-                  className="inline-block leading-6 text-white/85 transition-colors hover:text-[#6EE7B7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
+                  className="transition-colors hover:text-white hover:underline"
                 >
                   {item.label}
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#34d399]">
-            Sebelum servis
-          </p>
-          <ul className="mt-3 space-y-2 text-sm text-white/80">
-            {["Device yang bermasalah", "Kabel USB sesuai device", "Keluhan yang bisa diceritakan"].map(
-              (item) => (
-                <li key={item}>
-                  <Link
-                    href="/cara-kerja"
-                    prefetch={true}
-                    className="inline-block leading-6 transition-colors hover:text-[#6EE7B7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
-                  >
-                    {item}
-                  </Link>
-                </li>
-              )
-            )}
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-white/15">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between lg:px-8">
-          <div className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius)] border border-white/15 bg-white/5 text-[#34d399]"
-            >
-              <IconMessageExclamation className="h-[18px] w-[18px]" stroke={1.75} />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-white">
-                Punya keluhan atau masukan?
-              </p>
-              <p className="mt-0.5 text-sm leading-relaxed text-white/70">
-                Kami siap mendengar dan memberikan solusi terbaik untuk Anda.
-              </p>
+              ))}
             </div>
           </div>
-          <Link
-            href="/kontak"
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-[image:var(--cta-gradient)] px-5 text-sm font-bold text-[#041a14] shadow-[var(--cta-shadow)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
-          >
-            Hubungi &amp; Konsultasi
-            <IconArrowRight className="h-4 w-4" />
-          </Link>
         </div>
-      </div>
-
-      <div className="border-t border-white/15">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 pb-20 pt-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between sm:pb-5 lg:px-8">
-          <p>&copy; {new Date().getFullYear()} TechFixSoftware. All rights reserved.</p>
-        </div>
-      </div>
-    </footer>
-    <ChatAssistantLazy whatsappNumber={whatsappNumber} />
+      </footer>
+      <ChatAssistantLazy whatsappNumber={whatsappNumber} />
     </>
   );
 }

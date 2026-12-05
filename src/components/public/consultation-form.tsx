@@ -1,10 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
 import { trackEvent } from "@/components/seo/google-analytics";
 import { TrackedWaLink } from "@/components/seo/tracked-wa-link";
@@ -22,6 +18,7 @@ interface ConsultationFormProps {
   whatsappConfigured?: boolean;
   whatsappNumber?: string | null;
   headingAs?: "h2" | "h3";
+  variant?: "light" | "dark";
 }
 
 export function ConsultationForm({
@@ -30,8 +27,11 @@ export function ConsultationForm({
   whatsappConfigured = true,
   whatsappNumber,
   headingAs = "h3",
+  variant = "light",
 }: ConsultationFormProps) {
   const Heading = headingAs;
+  const isDark = variant === "dark";
+
   const [name, setName] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [deviceType, setDeviceType] = React.useState("");
@@ -79,7 +79,6 @@ export function ConsultationForm({
         return;
       }
 
-      // Success: Lead saved in DB! Now redirect to WhatsApp
       trackEvent("lead_form_submit", { service: serviceName || "general" });
       setRedirectUrl(data.data.whatsappUrl);
       window.location.href = data.data.whatsappUrl;
@@ -89,22 +88,42 @@ export function ConsultationForm({
     }
   };
 
+  const labelClass = isDark
+    ? "block text-xs font-medium text-white/80"
+    : "block text-xs font-semibold text-[#0B1220]";
+
+  const inputClass = isDark
+    ? "w-full rounded-full border border-white/25 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-white/45 transition-colors focus:border-[#2DD4BF] focus:bg-white/[0.1] focus:outline-none disabled:opacity-50"
+    : "w-full rounded-full border border-[#CBD5E1] bg-white px-4 py-3 text-sm text-[#0B1220] placeholder:text-[#94A3B8] transition-colors focus:border-[#0F766E] focus:outline-none disabled:opacity-50";
+
+  const textareaClass = isDark
+    ? "w-full rounded-2xl border border-white/25 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-white/45 transition-colors focus:border-[#2DD4BF] focus:bg-white/[0.1] focus:outline-none disabled:opacity-50"
+    : "w-full rounded-2xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm text-[#0B1220] placeholder:text-[#94A3B8] transition-colors focus:border-[#0F766E] focus:outline-none disabled:opacity-50";
+
   return (
-    <div className="border border-[var(--color-border)] bg-[var(--color-surface)]/90 p-6 rounded-[var(--radius)]">
-      <div className="mb-5">
-        <Heading className="font-heading text-lg font-bold text-[var(--color-primary)]">
-          Form Konsultasi Servis
-        </Heading>
-        <p className="text-xs text-[var(--color-muted)] mt-1">
-          {serviceName
-            ? `Konsultasi khusus untuk penanganan: ${serviceName}`
-            : "Ceritakan kendala perangkat Android Anda untuk konsultasi langsung via WhatsApp."}
-        </p>
-      </div>
+    <div
+      className={
+        isDark
+          ? "space-y-5"
+          : "rounded-2xl border border-[#E2E8F0] bg-[#F4F7F6] p-6 sm:p-8"
+      }
+    >
+      {!isDark && (
+        <div className="mb-6">
+          <Heading className="font-heading text-xl font-bold text-[#0B1220]">
+            Form Konsultasi Servis
+          </Heading>
+          <p className="mt-1.5 text-sm text-[#5B6576]">
+            {serviceName
+              ? `Konsultasi khusus untuk penanganan: ${serviceName}`
+              : "Ceritakan kendala perangkat Android Anda untuk konsultasi langsung via WhatsApp."}
+          </p>
+        </div>
+      )}
 
       {!whatsappConfigured && (
         <Alert variant="warning" className="mb-4">
-          <IconAlertCircle className="w-5 h-5 shrink-0" />
+          <IconAlertCircle className="h-5 w-5 shrink-0" />
           <span>
             Nomor WhatsApp konsultasi sedang dalam konfigurasi admin. Form dinonaktifkan sementara.
           </span>
@@ -113,34 +132,33 @@ export function ConsultationForm({
 
       {errorMsg && (
         <Alert variant="danger" className="mb-4">
-          <IconAlertCircle className="w-5 h-5 shrink-0" />
+          <IconAlertCircle className="h-5 w-5 shrink-0" />
           <span>{errorMsg}</span>
         </Alert>
       )}
 
       {redirectUrl && (
-        <div className="mb-4 p-4 border border-[#CEEAD6] bg-[#E6F4EA] rounded-[var(--radius)] text-sm space-y-2">
-          <div className="flex items-center gap-2 text-[var(--color-success)] font-medium">
-            <IconCheck className="w-5 h-5" />
+        <div className="mb-4 space-y-2 rounded-2xl border border-[#10B981]/30 bg-[#0F766E]/15 p-4 text-sm">
+          <div className={`flex items-center gap-2 font-medium ${isDark ? "text-[#2DD4BF]" : "text-[#0F766E]"}`}>
+            <IconCheck className="h-5 w-5" />
             <span>Data konsultasi tersimpan! Mengarahkan ke WhatsApp...</span>
           </div>
-          <p className="text-xs text-[var(--color-muted)]">
+          <p className={`text-xs ${isDark ? "text-white/70" : "text-[#5B6576]"}`}>
             Jika WhatsApp tidak terbuka otomatis:
           </p>
           <a
             href={redirectUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] hover:underline"
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold hover:underline ${isDark ? "text-[#2DD4BF]" : "text-[#0F766E]"}`}
           >
             <span>Buka WhatsApp Sekarang</span>
-            <IconExternalLink className="w-3.5 h-3.5" />
+            <IconExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Honeypot anti-bot: tersembunyi dari manusia & pembaca layar */}
         <div className="sr-only" aria-hidden="true">
           <label htmlFor="lead-website">Website</label>
           <input
@@ -154,65 +172,78 @@ export function ConsultationForm({
           />
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="lead-name">Nama Anda *</Label>
-          <Input
-            id="lead-name"
-            required
-            maxLength={100}
-            placeholder="Contoh: Budi"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            disabled={loading || !whatsappConfigured}
-          />
-          {fieldErrors.name && (
-            <p className="text-xs text-[var(--color-danger)]">{fieldErrors.name}</p>
-          )}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label htmlFor="lead-name" className={labelClass}>
+              Nama Anda *
+            </label>
+            <input
+              id="lead-name"
+              required
+              maxLength={100}
+              placeholder="Contoh: Budi"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={loading || !whatsappConfigured}
+              className={inputClass}
+            />
+            {fieldErrors.name && (
+              <p className="text-xs text-[#F87171]">{fieldErrors.name}</p>
+            )}
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="lead-phone" className={labelClass}>
+              Nomor WhatsApp *
+            </label>
+            <input
+              id="lead-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              required
+              maxLength={20}
+              placeholder="081234567890"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              disabled={loading || !whatsappConfigured}
+              className={inputClass}
+            />
+            {fieldErrors.phone && (
+              <p className="text-xs text-[#F87171]">{fieldErrors.phone}</p>
+            )}
+          </div>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="lead-phone">Nomor WhatsApp *</Label>
-          <Input
-            id="lead-phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            required
-            maxLength={20}
-            placeholder="Contoh: 081234567890"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            disabled={loading || !whatsappConfigured}
-          />
-          {fieldErrors.phone && (
-            <p className="text-xs text-[var(--color-danger)]">{fieldErrors.phone}</p>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="lead-device">Tipe Perangkat Android *</Label>
-          <Input
+          <label htmlFor="lead-device" className={labelClass}>
+            Merek &amp; Tipe Perangkat Android *
+          </label>
+          <input
             id="lead-device"
             required
             maxLength={120}
-            placeholder="Contoh: Xiaomi Redmi Note 10 Pro / Samsung A52"
+            placeholder="Contoh: Xiaomi Redmi Note 10 Pro / Poco F5 / Samsung A54"
             value={deviceType}
             onChange={(e) => setDeviceType(e.target.value)}
             disabled={loading || !whatsappConfigured}
+            className={inputClass}
           />
           {fieldErrors.deviceType && (
-            <p className="text-xs text-[var(--color-danger)]">{fieldErrors.deviceType}</p>
+            <p className="text-xs text-[#F87171]">{fieldErrors.deviceType}</p>
           )}
         </div>
 
         <div className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-2">
-            <Label htmlFor="lead-complaint">Keluhan / Gejala Kerusakan *</Label>
-            <span className="font-mono text-[11px] text-[var(--color-muted)]">
+            <label htmlFor="lead-complaint" className={labelClass}>
+              Keluhan / Gejala Kerusakan *
+            </label>
+            <span className={`font-mono text-[11px] ${isDark ? "text-white/50" : "text-[#5B6576]"}`}>
               {complaint.length}/1000
             </span>
           </div>
-          <Textarea
+          <textarea
             id="lead-complaint"
             required
             rows={3}
@@ -221,31 +252,31 @@ export function ConsultationForm({
             value={complaint}
             onChange={(e) => setComplaint(e.target.value)}
             disabled={loading || !whatsappConfigured}
+            className={textareaClass}
           />
           {fieldErrors.complaint && (
-            <p className="text-xs text-[var(--color-danger)]">{fieldErrors.complaint}</p>
+            <p className="text-xs text-[#F87171]">{fieldErrors.complaint}</p>
           )}
         </div>
 
-        <Button
+        <button
           type="submit"
-          variant="primary"
-          className="w-full gap-2 mt-2"
           disabled={loading || !whatsappConfigured}
           aria-busy={loading}
+          className="btn-pill-primary mt-2 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <>
-              <IconLoader2 className="w-4 h-4 animate-spin" />
-              Menyimpan & Menghubungkan...
+              <IconLoader2 className="h-4 w-4 animate-spin" />
+              <span>Menyimpan &amp; Menghubungkan...</span>
             </>
           ) : (
             <>
-              <IconBrandWhatsapp className="w-5 h-5" />
-              Lanjut Konsultasi WhatsApp
+              <IconBrandWhatsapp className="h-5 w-5" />
+              <span>Lanjut Konsultasi WhatsApp</span>
             </>
           )}
-        </Button>
+        </button>
 
         {whatsappConfigured && whatsappNumber && (
           <TrackedWaLink
@@ -261,14 +292,19 @@ export function ConsultationForm({
                 ? `Klik Chat WA 1-Klik pada layanan: ${serviceName}`
                 : "Klik Chat WA 1-Klik di form konsultasi"
             }
-            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5 text-xs font-semibold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-surface)]"
+            className={[
+              "mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors",
+              isDark
+                ? "border-white/25 bg-transparent text-white hover:bg-white/10"
+                : "border-[#CBD5E1] bg-white text-[#0B1220] hover:border-[#0F766E] hover:text-[#0F766E]",
+            ].join(" ")}
           >
-            <IconBrandWhatsapp className="h-4 w-4 text-[#16a34a]" />
-            Atau Chat WhatsApp Langsung (1 Klik)
+            <IconBrandWhatsapp className="h-4 w-4 text-[#22C55E]" />
+            <span>Atau Chat WhatsApp Langsung (1 Klik)</span>
           </TrackedWaLink>
         )}
 
-        <p className="text-center text-[11px] text-[var(--color-muted)] leading-relaxed">
+        <p className={`text-center text-[11px] leading-relaxed ${isDark ? "text-white/60" : "text-[#5B6576]"}`}>
           Kesepakatan harga final dilakukan personal via WhatsApp. Tanpa toko fisik.
         </p>
       </form>
