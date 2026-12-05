@@ -199,7 +199,7 @@ export async function updatePopupSetting(formData: FormData) {
     });
 
     revalidatePath("/admin/settings");
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     revalidateTag(PUBLIC_CACHE_TAGS.settings);
     revalidateTag(ADMIN_CACHE_TAGS.settings);
 

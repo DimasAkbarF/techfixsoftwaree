@@ -86,7 +86,7 @@ export function PopupSettingsForm({ initialData }: { initialData: SiteSettingDat
                 Popup Promo &amp; Pemberitahuan Beranda
               </h2>
               <p className="text-xs text-[#5B6576]">
-                Muncul otomatis saat pengunjung membuka halaman utama (1x per sesi).
+                Muncul otomatis di seluruh halaman publik setiap kali halaman dimuat atau di-refresh.
               </p>
             </div>
           </div>

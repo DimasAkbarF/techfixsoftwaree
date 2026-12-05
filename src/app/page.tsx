@@ -14,7 +14,6 @@ import { TestimonialTabs } from "@/components/public/testimonial-tabs";
 import { FaqAccordion } from "@/components/public/faq-accordion";
 import { Reveal } from "@/components/public/reveal";
 import { AnimatedCounter } from "@/components/public/animated-counter";
-import { PromoPopup } from "@/components/public/promo-popup";
 import { BRAND_PROFILES } from "@/lib/brands";
 import { leadParagraph, pageSeo } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -723,16 +722,6 @@ export default async function Home() {
           BAND 11: Brand Teal Footer (#0F766E)
           =================================================================== */}
       <PublicFooter />
-      <PromoPopup
-        enabled={Boolean(setting?.popupEnabled)}
-        badge={setting?.popupBadge}
-        title={setting?.popupTitle}
-        description={setting?.popupDescription}
-        imageUrl={setting?.popupImageUrl}
-        ctaLabel={setting?.popupCtaLabel}
-        ctaHref={setting?.popupCtaHref}
-        footnote={setting?.popupFootnote}
-      />
     </div>
   );
 }

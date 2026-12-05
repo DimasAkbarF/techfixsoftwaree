@@ -2,6 +2,7 @@ import Link from "next/link";
 import { IconArrowRight, IconClock, IconMapPin } from "@tabler/icons-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ChatAssistantLazy } from "@/components/public/chat-assistant-lazy";
+import { PromoPopup } from "@/components/public/promo-popup";
 import { TelegramSecurityNotice } from "@/components/public/telegram-security-notice";
 import { getPublicSiteSetting } from "@/lib/public-data";
 
@@ -120,6 +121,16 @@ export async function PublicFooter() {
         </div>
       </footer>
       <ChatAssistantLazy whatsappNumber={whatsappNumber} />
+      <PromoPopup
+        enabled={Boolean(setting?.popupEnabled)}
+        badge={setting?.popupBadge}
+        title={setting?.popupTitle}
+        description={setting?.popupDescription}
+        imageUrl={setting?.popupImageUrl}
+        ctaLabel={setting?.popupCtaLabel}
+        ctaHref={setting?.popupCtaHref}
+        footnote={setting?.popupFootnote}
+      />
     </>
   );
 }

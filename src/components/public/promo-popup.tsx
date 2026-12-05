@@ -27,47 +27,25 @@ export function PromoPopup({
   footnote,
 }: PromoPopupProps) {
   const dialogRef = React.useRef<HTMLDialogElement>(null);
-  const [mounted, setMounted] = React.useState(false);
-
-  const storageKey = React.useMemo(() => {
-    const raw = `${title ?? ""}|${description ?? ""}|${footnote ?? ""}`;
-    let hash = 0;
-    for (let i = 0; i < raw.length; i++) {
-      hash = (hash * 31 + raw.charCodeAt(i)) | 0;
-    }
-    return `tf_promo_dismissed_${hash}`;
-  }, [title, description, footnote]);
 
   React.useEffect(() => {
     if (!enabled || !title?.trim()) return;
-    setMounted(true);
-
-    try {
-      if (window.sessionStorage.getItem(storageKey) === "1") return;
-    } catch {
-      // ignore storage errors in restricted contexts
-    }
 
     const timer = window.setTimeout(() => {
       const dialog = dialogRef.current;
       if (dialog && !dialog.open) {
         dialog.showModal();
       }
-    }, 700);
+    }, 500);
 
     return () => window.clearTimeout(timer);
-  }, [enabled, title, storageKey]);
+  }, [enabled, title]);
 
   const dismiss = React.useCallback(() => {
-    try {
-      window.sessionStorage.setItem(storageKey, "1");
-    } catch {
-      // ignore
-    }
     dialogRef.current?.close();
-  }, [storageKey]);
+  }, []);
 
-  if (!enabled || !title?.trim() || !mounted) return null;
+  if (!enabled || !title?.trim()) return null;
 
   const photo = imageUrl?.trim() || "/images/redesign/hero-android-lab.jpg";
   const resolvedHref = ctaHref?.trim() || "/#konsultasi";
@@ -81,7 +59,7 @@ export function PromoPopup({
       onClick={(e) => {
         if (e.target === dialogRef.current) dismiss();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-[780px] overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-0 text-[#0B1220] shadow-[0_32px_90px_rgba(11,18,32,0.35)]"
+      className="m-auto w-[calc(100%-2rem)] max-w-[780px] overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-0 text-[#0B1220] shadow-[0_32px_90px_rgba(11,18,32,0.38)]"
     >
       <div className="animate-tab-in relative grid grid-cols-1 md:grid-cols-12">
         {/* Close button */}
