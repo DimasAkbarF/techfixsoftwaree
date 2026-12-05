@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "seed:admin": "node scripts/seed-admin.mjs",
     "seed:services": "node scripts/seed-services.mjs",
     "seed:articles": "node scripts/seed-articles.mjs",
