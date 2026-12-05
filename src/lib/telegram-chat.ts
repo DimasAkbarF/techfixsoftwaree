@@ -5,6 +5,7 @@ import {
   getTelegramBotCommandsPayload,
   resolveNamedCsCommand,
 } from "@/lib/cs-templates";
+import { getEffectiveQuickTemplates } from "@/lib/quick-templates";
 
 export function escapeTelegramHtml(text: string): string {
   return text
@@ -232,7 +233,28 @@ export async function processTelegramIncomingMessage(
 
   const closeWithCodeMatch = rawText.match(/^\/tutup\s+#?([A-Za-z0-9]{4,6})$/i);
   const replyWithCodeMatch = rawText.match(/^\/balas\s+#?([A-Za-z0-9]{4,6})\s+([\s\S]+)$/i);
-  const namedTemplate = resolveNamedCsCommand(rawText);
+
+  // Cek template DB terlebih dahulu agar editan dari /admin/settings langsung berlaku di Telegram
+  let namedTemplate = resolveNamedCsCommand(rawText);
+  const slashCmdMatch = rawText.match(/^\/([a-z0-9_]+)(?:\s+#?([A-Za-z0-9]{4,6}))?$/i);
+  if (slashCmdMatch) {
+    const cmdKey = slashCmdMatch[1].toLowerCase();
+    const codeArg = slashCmdMatch[2] ? slashCmdMatch[2].toUpperCase() : null;
+    const dbTemplates = await getEffectiveQuickTemplates("LIVE_CHAT");
+    const dbMatch = dbTemplates.find((tpl) => tpl.command.toLowerCase() === cmdKey);
+    if (dbMatch) {
+      namedTemplate = {
+        template: {
+          command: dbMatch.command,
+          aliases: [],
+          label: dbMatch.label,
+          description: dbMatch.description || dbMatch.label,
+          text: dbMatch.text,
+        },
+        sessionCode: codeArg,
+      };
+    }
+  }
 
   async function resolveSingleOpenOrWarn() {
     const openSessions = await prisma.chatSession.findMany({
