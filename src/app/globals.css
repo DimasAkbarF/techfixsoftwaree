@@ -1,32 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  /* Netral = 90% antarmuka. Di-tint teal agar tidak putih, tetap menahan navy + teal logo. */
-  --color-bg: #E8EEED;
-  --color-surface: #FBFDFC;
-  --color-fg: #0B1220;        /* navy logo */
-  --color-muted: #5B6576;     /* abu logo */
-  --color-border: #E1E7EC;
+  /* =========================================================================
+     TechFixSoftware Brand Palette (diturunkan langsung dari logo resmi)
+     - Midnight Navy:  #0B1220 (monogram TF & wordmark TechFix)
+     - Brand Teal:     #0F766E (band, tombol CTA, link — WCAG AA 5.4:1 dgn putih)
+     - Bright Teal:    #0D9488 (kotak aksen logo, hover, offset photo frame)
+     - Teal Highlight: #2DD4BF (angka metrik & aksen di atas #0B1220 — 10.9:1)
+     - Slate Gray:     #5B6576 (sub-wordmark SOFTWARE, teks body — 5.9:1)
+     ========================================================================= */
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-soft: #F4F7F6;
+  --color-fg: #0B1220;
+  --color-muted: #5B6576;
+  --color-border: #E2E8F0;
 
-  /* Brand diturunkan dari logo resmi: navy #0B1220, teal #0D9488, abu #5B6576. */
-  --color-primary: #0B1220;   /* teks kuat, header, hero, tombol admin */
-  --color-secondary: #047857; /* emerald gelap yang lolos kontras teks */
-  --color-accent: #0F766E;    /* teal brand untuk link, ikon & state aktif, kontras 5,2:1 dengan putih */
+  --color-primary: #0B1220;
+  --color-secondary: #0F766E;
+  --color-accent: #0F766E;
+  --color-accent-bright: #0D9488;
+  --color-teal-glow: #2DD4BF;
   --color-success: #1F7A4D;
   --color-warning: #A15C07;
   --color-danger: #B3261E;
 
-  /* Token background grid teknis global & CTA gradien */
-  --bg-base: #0d1117;
-  --grid-line: rgba(255, 255, 255, 0.045);
-  --grid-size: 56px;
-  --glow-accent: rgba(16, 185, 129, 0.22);
-  --cta-gradient: linear-gradient(90deg, #34d399 0%, #14b8a6 100%);
-  --cta-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
-  --page-bg: #f4f7f6;
-  --hero-fade-h: clamp(180px, 26vh, 300px);
+  --cta-gradient: linear-gradient(90deg, #0D9488 0%, #0F766E 100%);
+  --cta-shadow: 0 8px 24px rgba(15, 118, 110, 0.25);
 
-  --radius: 6px;
+  --radius: 12px;
+  --band-radius: clamp(28px, 4vw, 52px);
 
   /* Font di-self-host lewat next/font (layout.tsx); tanpa request ke Google. */
   --font-heading: var(--font-plus-jakarta), system-ui, sans-serif;
@@ -37,12 +40,15 @@
 @theme inline {
   --color-bg: var(--color-bg);
   --color-surface: var(--color-surface);
+  --color-surface-soft: var(--color-surface-soft);
   --color-fg: var(--color-fg);
   --color-muted: var(--color-muted);
   --color-border: var(--color-border);
   --color-primary: var(--color-primary);
   --color-secondary: var(--color-secondary);
   --color-accent: var(--color-accent);
+  --color-accent-bright: var(--color-accent-bright);
+  --color-teal-glow: var(--color-teal-glow);
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);
   --color-danger: var(--color-danger);
@@ -51,38 +57,19 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 
-  --radius-sm: calc(var(--radius) - 2px);
+  --radius-sm: 8px;
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
+  --radius-lg: 16px;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);
-}
-
-/* Kanvas konten publik: meneruskan karakter gradien hero ke seluruh halaman.
-   .page-canvas = kelanjutan terang (#c6d0d5 → #d5dee2 → #e2e9ec → #edf2f3 →
-   #f7f9fa → #fbfdfc → #ffffff) untuk halaman internal;
-   .page-canvas-hero = kanvas penuh beranda dari hero gelap hingga footer terang
-   secara monoton tanpa sambungan blok. */
-.page-canvas,
-.page-canvas-hero {
-  --color-border: rgba(11, 18, 32, 0.12);
-  --color-muted: #46515a;
-  --color-secondary: #065F46;
-  min-height: 100vh;
-  background-color: var(--page-bg);
-  overflow-x: clip;
-}
-
-.page-canvas,
-.parallax-sheet {
-  background-image:
-    linear-gradient(rgba(11, 18, 32, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(11, 18, 32, 0.035) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
@@ -93,284 +80,239 @@ code, pre, .font-mono {
   font-family: var(--font-mono);
 }
 
-/* ---------------------------------------------------------------------------
-   HeroBackground & Hero Shell (khusus Beranda) + Page Header (halaman internal).
-   --------------------------------------------------------------------------- */
-.hero-shell {
-  position: relative;
-  overflow: hidden;
-  background: #07090d;
-  padding-bottom: calc(var(--hero-fade-h) * 0.5);
+/* =========================================================================
+   Public Canvas & Layered Architectural Bands (computer-repair-128 rhythm)
+   ========================================================================= */
+.page-canvas,
+.page-canvas-hero {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  overflow-x: clip;
 }
 
-.hero-shell::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--hero-fade-h);
-  pointer-events: none;
-  z-index: 1;
-  background: linear-gradient(
-    180deg,
-    rgba(244, 247, 246, 0) 0%,
-    rgba(244, 247, 246, 0.03) 12%,
-    rgba(244, 247, 246, 0.1) 26%,
-    rgba(244, 247, 246, 0.25) 40%,
-    rgba(244, 247, 246, 0.48) 55%,
-    rgba(244, 247, 246, 0.72) 70%,
-    rgba(244, 247, 246, 0.9) 85%,
-    #f4f7f6 100%
-  );
+.band-teal {
+  background-color: #0F766E;
+  color: #FFFFFF;
 }
 
+.band-navy {
+  background-color: #0B1220;
+  color: #FFFFFF;
+}
+
+.band-soft {
+  background-color: #F4F7F6;
+  color: #0B1220;
+}
+
+.band-rounded-b {
+  border-bottom-left-radius: var(--band-radius);
+  border-bottom-right-radius: var(--band-radius);
+}
+
+.band-rounded-t {
+  border-top-left-radius: var(--band-radius);
+  border-top-right-radius: var(--band-radius);
+}
+
+.band-rounded {
+  border-radius: var(--band-radius);
+}
+
+/* Pill CTA Buttons */
+.btn-pill-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.75rem;
+  border-radius: 9999px;
+  background-color: #0F766E;
+  color: #FFFFFF;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-pill-primary:hover {
+  background-color: #0D9488;
+  box-shadow: 0 10px 26px rgba(15, 118, 110, 0.28);
+}
+
+.btn-pill-primary:focus-visible {
+  outline: 2px solid #2DD4BF;
+  outline-offset: 2px;
+}
+
+.btn-pill-outline-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.75rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background-color: transparent;
+  color: #FFFFFF;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.btn-pill-outline-light:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: #FFFFFF;
+}
+
+.btn-pill-outline-light:focus-visible {
+  outline: 2px solid #2DD4BF;
+  outline-offset: 2px;
+}
+
+.btn-pill-outline-teal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.5rem;
+  border-radius: 9999px;
+  border: 1.5px solid #0F766E;
+  background-color: transparent;
+  color: #0F766E;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.btn-pill-outline-teal:hover {
+  background-color: #0F766E;
+  color: #FFFFFF;
+}
+
+.btn-pill-outline-teal:focus-visible {
+  outline: 2px solid #0F766E;
+  outline-offset: 2px;
+}
+
+.btn-pill-inverse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.75rem;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  color: #0F766E;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.btn-pill-inverse:hover {
+  background-color: #F0FDFA;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+
+.btn-pill-inverse:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+/* Signature Full-Bleed Dark Photo Hero (Beranda & Inner Pages) */
+.page-hero-dark,
 .page-header {
   position: relative;
   overflow: hidden;
-  color: #ffffff;
+  background-color: #0B1220;
+  color: #FFFFFF;
+}
+
+/* Mobile fullscreen nav overlay */
+.mobile-nav-overlay {
+  color: #FFFFFF;
   background:
-    radial-gradient(ellipse 55% 110% at 92% 0%, rgba(16, 185, 129, 0.22) 0%, rgba(13, 148, 136, 0.07) 48%, transparent 76%),
-    linear-gradient(165deg, #070c14 0%, #0b1220 58%, #0d1924 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    radial-gradient(ellipse 70% 55% at 0% 100%, rgba(13, 148, 136, 0.28) 0%, rgba(15, 118, 110, 0.08) 52%, transparent 80%),
+    linear-gradient(165deg, #070C14 0%, #0B1220 55%, #0D1924 100%);
 }
 
-.page-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
-  -webkit-mask-image: radial-gradient(ellipse 55% 95% at 88% 20%, #000 15%, transparent 75%);
-  mask-image: radial-gradient(ellipse 55% 95% at 88% 20%, #000 15%, transparent 75%);
-}
-
+/* Signature Brand Teal Footer */
 .public-footer {
   position: relative;
   z-index: 10;
-  overflow: hidden;
-  color: #ffffff;
-  background:
-    radial-gradient(ellipse 70% 55% at 0% 100%, rgba(16, 185, 129, 0.26) 0%, rgba(13, 148, 136, 0.08) 52%, transparent 80%),
-    linear-gradient(165deg, #070c14 0%, #0b1220 55%, #0d1924 100%);
+  background-color: #0F766E;
+  color: #FFFFFF;
 }
 
-.public-footer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
-  -webkit-mask-image: radial-gradient(ellipse 75% 95% at 14% 88%, #000 18%, transparent 82%);
-  mask-image: radial-gradient(ellipse 75% 95% at 14% 88%, #000 18%, transparent 82%);
+/* =========================================================================
+   Native <details> Exclusive Accordion (modern-web-guidance: accordion)
+   ========================================================================= */
+.faq-item {
+  border-radius: 16px;
+  background-color: #F4F7F6;
+  transition: background-color 180ms ease;
 }
 
-.public-footer > div {
-  position: relative;
-  z-index: 1;
+.faq-item[open] {
+  background-color: #EEF5F3;
 }
 
-.mobile-nav-overlay {
-  color: #ffffff;
-  background:
-    radial-gradient(ellipse 70% 55% at 0% 100%, rgba(16, 185, 129, 0.26) 0%, rgba(13, 148, 136, 0.08) 52%, transparent 80%),
-    linear-gradient(165deg, #070c14 0%, #0b1220 55%, #0d1924 100%);
+.faq-item > summary {
+  list-style: none;
+  cursor: pointer;
 }
 
-.mobile-nav-overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
-  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 25% 70%, #000 25%, transparent 90%);
-  mask-image: radial-gradient(ellipse 85% 85% at 25% 70%, #000 25%, transparent 90%);
-}
-
-.mobile-nav-overlay > * {
-  position: relative;
-  z-index: 1;
-}
-
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-
-.hero-bg__gradient {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 40% 90% at -3% 114%, rgba(16,185,129,1) 0%, rgba(16,185,129,.882) 16.7%, rgba(16,185,129,.607) 33.3%, rgba(16,185,129,.325) 50%, rgba(16,185,129,.135) 66.7%, rgba(16,185,129,.044) 83.3%, rgba(16,185,129,.011) 100%),
-    radial-gradient(ellipse 47.4% 85.1% at 74.5% 111.2%, rgba(240,243,248,1) 0%, rgba(240,243,248,.882) 16.7%, rgba(240,243,248,.607) 33.3%, rgba(240,243,248,.325) 50%, rgba(240,243,248,.135) 66.7%, rgba(240,243,248,.044) 83.3%, rgba(240,243,248,.011) 100%),
-    radial-gradient(ellipse 101.7% 30% at 71.8% 103.6%, rgba(240,243,248,1) 0%, rgba(240,243,248,.882) 16.7%, rgba(240,243,248,.607) 33.3%, rgba(240,243,248,.325) 50%, rgba(240,243,248,.135) 66.7%, rgba(240,243,248,.044) 83.3%, rgba(240,243,248,.011) 100%),
-    linear-gradient(90deg, rgba(240,243,248,.011) 51.4%, rgba(240,243,248,.043) 59.4%, rgba(240,243,248,.133) 67.4%, rgba(240,243,248,.319) 75.5%, rgba(240,243,248,.596) 83.5%, rgba(240,243,248,.866) 91.5%, rgba(240,243,248,.982) 99.6%),
-    linear-gradient(90deg, #04070a 0%, #0a0d11 45%, #14181d 100%);
-}
-
-.hero-bg__waves {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.hero-bg__grid-light {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 60% 80% at 28% 45%, #000 10%, transparent 72%);
-  mask-image: radial-gradient(ellipse 60% 80% at 28% 45%, #000 10%, transparent 72%);
-}
-
-.hero-bg__grid-dark {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(10,15,22,.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(10,15,22,.08) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 38% 60% at 100% 45%, #000 20%, transparent 80%);
-  mask-image: radial-gradient(ellipse 38% 60% at 100% 45%, #000 20%, transparent 80%);
-}
-
-.hero-home {
-  --u: calc(100vw / 1456);
-  --hero-p: 0;
-  padding-bottom: 6rem;
-}
-
-.hero-home::after {
+.faq-item > summary::-webkit-details-marker {
   display: none;
 }
 
-.parallax-hero {
-  position: sticky;
-  top: 0;
-  z-index: 0;
-}
-
-.parallax-hero__content {
-  transform: translate3d(0, calc(var(--hero-p, 0) * 38px), 0)
-    scale(calc(1 - var(--hero-p, 0) * 0.035));
-  opacity: calc(1 - var(--hero-p, 0) * 0.42);
-  will-change: transform, opacity;
-  transform-origin: center top;
-}
-
-.parallax-sheet {
-  position: relative;
-  z-index: 10;
-  background-color: var(--page-bg);
-}
-
-.parallax-sheet::before {
+.faq-item > summary::marker {
   content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -110px;
-  height: 110px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(244, 247, 246, 0) 0%,
-    rgba(244, 247, 246, 0.14) 26%,
-    rgba(244, 247, 246, 0.45) 54%,
-    rgba(244, 247, 246, 0.84) 80%,
-    #f4f7f6 100%
-  );
 }
 
-@media (min-width: 901px) {
-  .hero-home {
-    min-height: calc(819 * var(--u));
-  }
+.faq-item::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
 }
 
-@media (max-width: 900px) {
-  :root {
-    --hero-fade-h: clamp(120px, 20vh, 200px);
-    --grid-size: 36px;
-  }
-
-  .hero-bg__grid-light,
-  .hero-bg__grid-dark {
-    background-size: 36px 36px;
-  }
-
-  .hero-bg__waves {
-    transform: scale(0.92);
-    transform-origin: bottom right;
-  }
+.faq-item:not([open])::details-content {
+  block-size: 0;
 }
 
-/* Elemen hero muncul sekali saat halaman dibuka; tanpa loop yang mengganggu. */
-.hero-reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  animation: hero-reveal 0.8s cubic-bezier(0.22, 0.7, 0.2, 1) forwards;
-}
-
-.hero-reveal-1 {
-  animation-delay: 0.08s;
-}
-
-.hero-reveal-2 {
-  animation-delay: 0.16s;
-}
-
-.hero-reveal-3 {
-  animation-delay: 0.24s;
-}
-
-@keyframes hero-reveal {
-  to {
-    opacity: 1;
-    transform: none;
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 280ms;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-reveal {
-    opacity: 1;
-    transform: none;
-    animation: none;
+  html {
+    scroll-behavior: auto;
   }
 
-  .parallax-hero__content {
-    transform: none;
-    opacity: 1;
-    will-change: auto;
+  .faq-item::details-content {
+    transition: none;
   }
 }
 
-/* Pita ROM: tiga salinan daftar digeser tepat selebar satu salinan agar loop mulus. */
+/* =========================================================================
+   ROM Marquee (dipertahankan untuk komponen pendukung)
+   ========================================================================= */
 @keyframes rom-marquee {
   to {
-    /* Pembagian eksak (bukan 33.3333%) supaya tidak ada drift 1–2px per siklus. */
     transform: translateX(calc(-100% / 3));
   }
 }
 
 .rom-track {
-  /* Satu siklus ±1500px dalam 30 detik: lambat, tidak menyita perhatian.
-     Sengaja tidak dimatikan oleh prefers-reduced-motion (elemen utama section). */
   animation: rom-marquee 30s linear infinite;
 }
 
@@ -379,13 +321,14 @@ code, pre, .font-mono {
   animation-play-state: paused;
 }
 
-/* Fade tepi sangat tipis agar logo tidak terpotong keras di tepi layar. */
 .rom-mask {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
 }
 
-/* Native <dialog> scroll containment & backdrop (modern-web-guidance) */
+/* =========================================================================
+   Native <dialog> & Admin Surface Tokens (dipertahankan utuh untuk /admin/*)
+   ========================================================================= */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -397,14 +340,12 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
-/* Admin Navy Sidebar subtle top teal radiance matching brand logo */
 .admin-sidebar-shell {
   background:
     radial-gradient(ellipse 100% 32% at 15% 0%, rgba(20, 184, 166, 0.22) 0%, rgba(13, 148, 136, 0.05) 55%, transparent 80%),
     linear-gradient(180deg, #0b1220 0%, #0d1626 100%);
 }
 
-/* Studio Admin cohesive teal-wash KPI card surface */
 .admin-kpi-card {
   background: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, rgba(13, 148, 136, 0.055) 100%);
 }

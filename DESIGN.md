@@ -9,7 +9,7 @@
 - **User Roles & Workflows:**
   - Guest: beranda → katalog + filter kategori (FR-09) → detail layanan (FR-03) → form konsultasi → WhatsApp (FR-04). Jalur sekunder: artikel (FR-06), testimoni read-only (FR-07), alur layanan (FR-08).
   - Admin: login (FR-10) → dashboard ringkasan (FR-11) → triase lead per status `NEW`/`CONTACTED`/`SCHEDULED`/`DONE`/`CANCELLED` (FR-13, DEC-004) → CRUD layanan (FR-12), artikel (FR-14), testimoni (FR-15), media (FR-16), pengaturan situs (FR-17).
-- **Brand / Aesthetic Direction:** Editorial-teknis, lapang, tanpa dekorasi. Struktur dibaca seperti dokumentasi servis: judul tegas, daftar bergaris rambut (hairline), angka harga berbentuk label teks (`mulai dari Rp50.000`), bukan badge promo.
+- **Brand / Aesthetic Direction:** Layered architectural bands ala `computer-repair-128` dengan palet 100% turunan logo resmi (`#0B1220` Midnight Navy, `#0F766E`/`#0D9488` Brand Emerald Teal, `#5B6576` Slate Gray, `#FFFFFF` & `#F4F7F6` Cool-Mint Gray). Sudut band membulat besar (`clamp(28px, 4vw, 52px)`), kartu layanan overlapping `- 01` s/d `- 04`, tombol pil penuh (`rounded-full`), dan foto editorial gelap bernuansa navy + teal.
 - **Key Personality Traits:** presisi, kalem, terbuka (transparan soal alur dan ketiadaan toko fisik).
 
 ## 2. Design Dials (Context-Specific)
