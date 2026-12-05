@@ -78,7 +78,7 @@ export function PageHero({
           priority
           fetchPriority="high"
           sizes="100vw"
-          className="object-cover object-center opacity-35"
+          className="animate-hero-breath object-cover object-center opacity-35"
         />
         <div
           className="absolute inset-0"
@@ -108,22 +108,22 @@ export function PageHero({
         )}
 
         {eyebrow && (
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-[#2DD4BF] backdrop-blur-sm">
+          <p className="animate-hero-1 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-[#2DD4BF] backdrop-blur-sm">
             {eyebrow}
           </p>
         )}
 
-        <h1 className="mt-4 max-w-3xl font-heading text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl lg:text-[3rem] lg:leading-[1.1]">
+        <h1 className="animate-hero-2 mt-4 max-w-3xl font-heading text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl lg:text-[3rem] lg:leading-[1.1]">
           {title}
         </h1>
 
         {description && (
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80 lg:text-[17px]">
+          <p className="animate-hero-3 mt-4 max-w-2xl text-base leading-relaxed text-white/80 lg:text-[17px]">
             {description}
           </p>
         )}
 
-        {children && <div className="mt-7">{children}</div>}
+        {children && <div className="animate-hero-4 mt-7">{children}</div>}
       </div>
     </section>
   );

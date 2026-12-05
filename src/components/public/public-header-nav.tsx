@@ -156,7 +156,7 @@ export function PublicHeaderNav({
                     </Link>
 
                     {servicesOpen && (
-                      <div className="absolute left-0 top-full pt-2">
+                      <div className="animate-dropdown-in absolute left-0 top-full pt-2">
                         <div className="w-72 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl">
                           {services.map((srv) => (
                             <Link

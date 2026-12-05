@@ -87,10 +87,11 @@ export function TestimonialTabs({
 
       {/* Right: Active Quote Panel */}
       <div
+        key={active.id}
         role="tabpanel"
         id={`testimonial-panel-${active.id}`}
         aria-labelledby={`testimonial-tab-${active.id}`}
-        className="lg:col-span-7 lg:pl-4"
+        className="animate-tab-in lg:col-span-7 lg:pl-4"
       >
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
           Testimoni Pelanggan

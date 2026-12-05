@@ -12,6 +12,8 @@ import { PublicFooter } from "@/components/public/public-footer";
 import { ConsultationForm } from "@/components/public/consultation-form";
 import { TestimonialTabs } from "@/components/public/testimonial-tabs";
 import { FaqAccordion } from "@/components/public/faq-accordion";
+import { Reveal } from "@/components/public/reveal";
+import { AnimatedCounter } from "@/components/public/animated-counter";
 import { BRAND_PROFILES } from "@/lib/brands";
 import { leadParagraph, pageSeo } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -148,7 +150,7 @@ export default async function Home() {
               priority
               fetchPriority="high"
               sizes="100vw"
-              className="object-cover object-center opacity-50"
+              className="animate-hero-breath object-cover object-center opacity-50"
             />
             <div
               className="absolute inset-0"
@@ -161,22 +163,22 @@ export default async function Home() {
 
           <div className="relative z-10 mx-auto max-w-[1200px] px-4 lg:px-8">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#2DD4BF] backdrop-blur-sm">
+              <p className="animate-hero-1 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#2DD4BF] backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-[#2DD4BF]" />
                 Spesialis Software Android Remote &middot; Se-Indonesia
               </p>
 
-              <h1 className="mt-6 font-heading text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.75rem]">
+              <h1 className="animate-hero-2 mt-6 font-heading text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.75rem]">
                 Servis Software Android, Tanpa Perlu ke Toko.
               </h1>
 
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+              <p className="animate-hero-3 mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
                 Tangani bootloop, mati total EDL 9008, root Magisk/KernelSU, unlock bootloader,
                 hingga install custom ROM secara remote. Biaya {priceLabel}, disepakati sebelum
                 eksekusi.
               </p>
 
-              <div className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+              <div className="animate-hero-4 mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
                 <Link href="/diagnosa" prefetch={true} className="btn-pill-outline-light">
                   <span>Diagnosa Cepat</span>
                 </Link>
@@ -198,28 +200,29 @@ export default async function Home() {
             {heroStripServices.length > 0 && (
               <div className="relative z-20 -mt-28 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:-mt-32 lg:grid-cols-4">
                 {heroStripServices.map((srv, idx) => (
-                  <Link
-                    key={srv.id}
-                    href={`/services/${srv.slug}`}
-                    prefetch={true}
-                    className="group flex flex-col justify-between rounded-2xl bg-white p-6 text-[#0B1220] shadow-[0_18px_40px_rgba(11,18,32,0.14)] transition-transform duration-200 hover:-translate-y-1"
-                  >
-                    <div>
-                      <span className="font-mono text-xs font-semibold text-[#5B6576]">
-                        &mdash; {String(idx + 1).padStart(2, "0")}
+                  <Reveal key={srv.id} delay={idx * 80} className="h-full">
+                    <Link
+                      href={`/services/${srv.slug}`}
+                      prefetch={true}
+                      className="group flex h-full flex-col justify-between rounded-2xl bg-white p-6 text-[#0B1220] shadow-[0_18px_40px_rgba(11,18,32,0.14)] transition-transform duration-200 hover:-translate-y-1.5"
+                    >
+                      <div>
+                        <span className="font-mono text-xs font-semibold text-[#5B6576]">
+                          &mdash; {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <h2 className="mt-3 font-heading text-lg font-bold leading-snug text-[#0B1220] transition-colors group-hover:text-[#0F766E]">
+                          {srv.name}
+                        </h2>
+                        <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#5B6576]">
+                          {leadParagraph(srv.description)}
+                        </p>
+                      </div>
+                      <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F766E]">
+                        <span>Selengkapnya</span>
+                        <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                       </span>
-                      <h2 className="mt-3 font-heading text-lg font-bold leading-snug text-[#0B1220] transition-colors group-hover:text-[#0F766E]">
-                        {srv.name}
-                      </h2>
-                      <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#5B6576]">
-                        {leadParagraph(srv.description)}
-                      </p>
-                    </div>
-                    <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F766E]">
-                      <span>Selengkapnya</span>
-                      <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
-                  </Link>
+                    </Link>
+                  </Reveal>
                 ))}
               </div>
             )}
@@ -252,7 +255,16 @@ export default async function Home() {
                 >
                   <circle cx="95" cy="90" r="76" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.5" />
                   <circle cx="165" cy="90" r="76" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" />
-                  <circle cx="165" cy="90" r="36" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="4 4" />
+                  <circle
+                    className="animate-orbital-spin"
+                    cx="165"
+                    cy="90"
+                    r="36"
+                    stroke="currentColor"
+                    strokeOpacity="0.65"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                  />
                 </svg>
               </div>
             </div>
@@ -288,14 +300,14 @@ export default async function Home() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="relative mx-auto max-w-lg pl-4 pb-4 sm:pl-6 sm:pb-6">
+            <Reveal delay={120} className="lg:col-span-6">
+              <div className="offset-frame-group relative mx-auto max-w-lg pl-4 pb-4 sm:pl-6 sm:pb-6">
                 {/* Signature Offset Brand Teal Backdrop */}
                 <div
                   aria-hidden="true"
-                  className="absolute bottom-0 left-0 h-[85%] w-[88%] rounded-2xl bg-[#0D9488]"
+                  className="offset-frame-back absolute bottom-0 left-0 h-[85%] w-[88%] rounded-2xl bg-[#0D9488]"
                 />
-                <div className="relative overflow-hidden rounded-2xl bg-[#0B1220] shadow-xl">
+                <div className="offset-frame-front relative overflow-hidden rounded-2xl bg-[#0B1220] shadow-xl">
                   <Image
                     src="/images/redesign/remote-session.jpg"
                     alt="Proses diagnosa dan flashing software Android jarak jauh"
@@ -307,7 +319,7 @@ export default async function Home() {
                   />
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
@@ -331,34 +343,35 @@ export default async function Home() {
 
             {gridServices.length > 0 && (
               <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {gridServices.map((srv) => (
-                  <Link
-                    key={srv.id}
-                    href={`/services/${srv.slug}`}
-                    prefetch={true}
-                    className="group flex flex-col justify-between rounded-2xl bg-white p-7 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
-                  >
-                    <div>
-                      <span className="inline-block rounded-full border border-[#0F766E]/35 bg-[#F0FDFA] px-3.5 py-1 text-xs font-semibold text-[#0F766E]">
-                        {srv.category}
-                      </span>
-                      <h3 className="mt-4 font-heading text-xl font-bold leading-snug text-[#0B1220] transition-colors group-hover:text-[#0F766E]">
-                        {srv.name}
-                      </h3>
-                      <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#5B6576]">
-                        {leadParagraph(srv.description)}
-                      </p>
-                    </div>
-                    <div className="mt-6 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
-                      <span className="font-mono text-sm font-semibold text-[#0B1220]">
-                        {srv.priceFromLabel}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#0F766E]">
-                        <span>Detail</span>
-                        <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </span>
-                    </div>
-                  </Link>
+                {gridServices.map((srv, idx) => (
+                  <Reveal key={srv.id} delay={(idx % 3) * 80} className="h-full">
+                    <Link
+                      href={`/services/${srv.slug}`}
+                      prefetch={true}
+                      className="group flex h-full flex-col justify-between rounded-2xl bg-white p-7 shadow-xs transition-all duration-200 hover:-translate-y-1.5 hover:shadow-lg"
+                    >
+                      <div>
+                        <span className="inline-block rounded-full border border-[#0F766E]/35 bg-[#F0FDFA] px-3.5 py-1 text-xs font-semibold text-[#0F766E]">
+                          {srv.category}
+                        </span>
+                        <h3 className="mt-4 font-heading text-xl font-bold leading-snug text-[#0B1220] transition-colors group-hover:text-[#0F766E]">
+                          {srv.name}
+                        </h3>
+                        <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#5B6576]">
+                          {leadParagraph(srv.description)}
+                        </p>
+                      </div>
+                      <div className="mt-6 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
+                        <span className="font-mono text-sm font-semibold text-[#0B1220]">
+                          {srv.priceFromLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#0F766E]">
+                          <span>Detail</span>
+                          <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        </span>
+                      </div>
+                    </Link>
+                  </Reveal>
                 ))}
               </div>
             )}
@@ -436,21 +449,22 @@ export default async function Home() {
               </div>
 
               <div className="divide-y divide-white/15 border-y border-white/15 lg:col-span-7">
-                {METRICS.map((metric) => (
-                  <div
+                {METRICS.map((metric, idx) => (
+                  <Reveal
                     key={metric.label}
+                    delay={idx * 90}
                     className="grid grid-cols-1 gap-3 py-7 sm:grid-cols-12 sm:items-center sm:gap-6"
                   >
                     <div className="sm:col-span-5">
                       <p className="font-heading text-4xl font-bold tracking-tight text-[#2DD4BF] sm:text-5xl">
-                        {metric.value}
+                        <AnimatedCounter value={metric.value} />
                       </p>
                       <p className="mt-1 text-sm font-semibold text-white">{metric.label}</p>
                     </div>
                     <p className="text-sm leading-relaxed text-white/75 sm:col-span-7">
                       {metric.description}
                     </p>
-                  </div>
+                  </Reveal>
                 ))}
               </div>
             </div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PublicHeader } from "@/components/public/public-header";
 import { PublicFooter } from "@/components/public/public-footer";
 import { PageHero } from "@/components/public/page-hero";
+import { Reveal } from "@/components/public/reveal";
 import { SERVICE_STEPS } from "@/lib/service-flow";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumb, pageSeo } from "@/lib/seo";
@@ -68,34 +69,36 @@ export default function CaraKerjaPage() {
         <section className="mx-auto max-w-[1200px] px-4 py-16 lg:px-8 lg:py-20">
           <ol className="space-y-6">
             {SERVICE_STEPS.map((step, index) => (
-              <li
-                key={step.title}
-                className="grid grid-cols-1 gap-6 rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-xs md:grid-cols-12 md:p-8"
-              >
-                <div className="md:col-span-4">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F0FDFA] font-mono text-sm font-bold text-[#0F766E]">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h2 className="mt-4 font-heading text-xl font-bold text-[#0B1220]">
-                    {step.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#5B6576]">{step.summary}</p>
-                </div>
+              <li key={step.title}>
+                <Reveal
+                  delay={index * 75}
+                  className="grid grid-cols-1 gap-6 rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-xs md:grid-cols-12 md:p-8"
+                >
+                  <div className="md:col-span-4">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F0FDFA] font-mono text-sm font-bold text-[#0F766E]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h2 className="mt-4 font-heading text-xl font-bold text-[#0B1220]">
+                      {step.title}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#5B6576]">{step.summary}</p>
+                  </div>
 
-                <div className="grid gap-5 md:col-span-8 md:grid-cols-2">
-                  <div className="rounded-2xl bg-[#F4F7F6] p-5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0F766E]">
-                      Yang Anda Lakukan
-                    </p>
-                    <p className="mt-2 text-sm leading-relaxed text-[#0B1220]">{step.customer}</p>
+                  <div className="grid gap-5 md:col-span-8 md:grid-cols-2">
+                    <div className="rounded-2xl bg-[#F4F7F6] p-5">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0F766E]">
+                        Yang Anda Lakukan
+                      </p>
+                      <p className="mt-2 text-sm leading-relaxed text-[#0B1220]">{step.customer}</p>
+                    </div>
+                    <div className="rounded-2xl bg-[#F4F7F6] p-5">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0B1220]">
+                        Yang TechFixSoftware Lakukan
+                      </p>
+                      <p className="mt-2 text-sm leading-relaxed text-[#5B6576]">{step.provider}</p>
+                    </div>
                   </div>
-                  <div className="rounded-2xl bg-[#F4F7F6] p-5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0B1220]">
-                      Yang TechFixSoftware Lakukan
-                    </p>
-                    <p className="mt-2 text-sm leading-relaxed text-[#5B6576]">{step.provider}</p>
-                  </div>
-                </div>
+                </Reveal>
               </li>
             ))}
           </ol>

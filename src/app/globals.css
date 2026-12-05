@@ -30,6 +30,8 @@
 
   --radius: 12px;
   --band-radius: clamp(28px, 4vw, 52px);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-dur: 680ms;
 
   /* Font di-self-host lewat next/font (layout.tsx); tanpa request ke Google. */
   --font-heading: var(--font-plus-jakarta), system-ui, sans-serif;
@@ -138,7 +140,15 @@ code, pre, .font-mono {
 
 .btn-pill-primary:hover {
   background-color: #0D9488;
+  transform: translateY(-1px);
   box-shadow: 0 10px 26px rgba(15, 118, 110, 0.28);
+}
+
+.btn-pill-primary:active,
+.btn-pill-outline-light:active,
+.btn-pill-outline-teal:active,
+.btn-pill-inverse:active {
+  transform: scale(0.975);
 }
 
 .btn-pill-primary:focus-visible {
@@ -293,6 +303,119 @@ code, pre, .font-mono {
   }
 }
 
+/* =========================================================================
+   60fps GPU-Composited Motion System (transform & opacity only)
+   ========================================================================= */
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-ambient-breath {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes orbital-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-hero-1,
+.animate-hero-2,
+.animate-hero-3,
+.animate-hero-4 {
+  opacity: 0;
+  animation: hero-fade-up var(--motion-dur) var(--ease-out-expo) forwards;
+}
+
+.animate-hero-1 { animation-delay: 40ms; }
+.animate-hero-2 { animation-delay: 120ms; }
+.animate-hero-3 { animation-delay: 200ms; }
+.animate-hero-4 { animation-delay: 280ms; }
+
+.animate-hero-breath {
+  animation: hero-ambient-breath 18s ease-in-out infinite;
+}
+
+.animate-orbital-spin {
+  transform-origin: 165px 90px;
+  animation: orbital-spin 26s linear infinite;
+}
+
+.animate-tab-in {
+  animation: tab-panel-in 360ms var(--ease-out-expo) forwards;
+}
+
+.animate-dropdown-in {
+  animation: dropdown-in 180ms var(--ease-out-expo) forwards;
+}
+
+/* Scroll Reveal */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity var(--motion-dur) var(--ease-out-expo),
+    transform var(--motion-dur) var(--ease-out-expo);
+  will-change: opacity, transform;
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
+/* Opposing Hover Drift for Offset Teal Photo Frame */
+.offset-frame-back,
+.offset-frame-front {
+  transition: transform 380ms var(--ease-out-expo);
+}
+
+.offset-frame-group:hover .offset-frame-back {
+  transform: translate(6px, 6px);
+}
+
+.offset-frame-group:hover .offset-frame-front {
+  transform: translate(-5px, -5px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -300,6 +423,31 @@ code, pre, .font-mono {
 
   .faq-item::details-content {
     transition: none;
+  }
+
+  .animate-hero-1,
+  .animate-hero-2,
+  .animate-hero-3,
+  .animate-hero-4,
+  .animate-hero-breath,
+  .animate-orbital-spin,
+  .animate-tab-in,
+  .animate-dropdown-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .offset-frame-back,
+  .offset-frame-front {
+    transition: none !important;
+    transform: none !important;
   }
 }
 

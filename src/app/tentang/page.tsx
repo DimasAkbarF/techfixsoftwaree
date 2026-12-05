@@ -114,12 +114,12 @@ export default function TentangPage() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-lg pl-4 pb-4 sm:pl-6 sm:pb-6">
+            <div className="offset-frame-group relative mx-auto max-w-lg pl-4 pb-4 sm:pl-6 sm:pb-6">
               <div
                 aria-hidden="true"
-                className="absolute bottom-0 left-0 h-[85%] w-[88%] rounded-2xl bg-[#0D9488]"
+                className="offset-frame-back absolute bottom-0 left-0 h-[85%] w-[88%] rounded-2xl bg-[#0D9488]"
               />
-              <div className="relative overflow-hidden rounded-2xl bg-[#0B1220] shadow-xl">
+              <div className="offset-frame-front relative overflow-hidden rounded-2xl bg-[#0B1220] shadow-xl">
                 <Image
                   src="/images/redesign/remote-session.jpg"
                   alt="Standar kerja remote TechFixSoftware"
