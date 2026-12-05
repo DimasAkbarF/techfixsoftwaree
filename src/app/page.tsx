@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   getPublicSiteSetting,
@@ -7,26 +8,15 @@ import {
   getPublishedTestimonials,
 } from "@/lib/public-data";
 import { PublicHeader } from "@/components/public/public-header";
-import { HeroBackground } from "@/components/public/hero-background";
-import { ParallaxHero } from "@/components/public/parallax-hero";
 import { PublicFooter } from "@/components/public/public-footer";
-import { RomMarquee } from "@/components/public/rom-marquee";
 import { ConsultationForm } from "@/components/public/consultation-form";
-import { ServiceIcon } from "@/components/common/service-icon";
-import { SERVICE_STEPS } from "@/lib/service-flow";
+import { TestimonialTabs } from "@/components/public/testimonial-tabs";
+import { FaqAccordion } from "@/components/public/faq-accordion";
 import { BRAND_PROFILES } from "@/lib/brands";
 import { leadParagraph, pageSeo } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
-import {
-  IconArrowRight,
-  IconChevronDown,
-  IconDeviceMobile,
-  IconMessageCircle,
-  IconStarFilled,
-  IconUsb,
-} from "@tabler/icons-react";
+import { IconArrowRight, IconShieldCheck } from "@tabler/icons-react";
 
-// ISR: halaman publik di-cache 5 menit, admin memanggil revalidatePath/revalidateTag saat konten berubah.
 export const revalidate = 300;
 
 export const metadata: Metadata = pageSeo({
@@ -36,11 +26,37 @@ export const metadata: Metadata = pageSeo({
   path: "/",
 });
 
-const PREPARATION = [
-  { icon: IconDeviceMobile, title: "Device", body: "Perangkat Android yang bermasalah." },
-  { icon: IconUsb, title: "Kabel USB", body: "Sesuai konektor device Anda." },
-  { icon: IconMessageCircle, title: "Keluhan", body: "Kapan mulai, apa yang berubah sebelumnya." },
-];
+const METRICS = [
+  {
+    value: "2025",
+    label: "Melayani Sejak 2025",
+    description:
+      "Konsisten menangani perbaikan software Android secara remote ke seluruh Indonesia serta tatap muka area Rangkasbitung.",
+  },
+  {
+    value: "100%",
+    label: "Remote Live Transparan",
+    description:
+      "Seluruh tahapan flashing, unbrick, hingga root dijalankan langsung di layar PC Anda via AnyDesk atau UltraViewer.",
+  },
+  {
+    value: "10+",
+    label: "Merek Android Didukung",
+    description:
+      "Menangani Xiaomi, Poco, Samsung, Google Pixel, Realme, Oppo, Vivo, Asus ROG, OnePlus, Infinix, dan perangkat Android lain.",
+  },
+] as const;
+
+const FEATURED_ROMS = [
+  { name: "LineageOS", src: "/roms/lineageos.png" },
+  { name: "PixelOS", src: "/roms/pixelos.png" },
+  { name: "crDroid", src: "/roms/crdroid.png" },
+  { name: "Evolution X", src: "/roms/evolutionx.png" },
+  { name: "ArrowOS", src: "/roms/arrowos.png" },
+  { name: "DerpFest", src: "/roms/derpfest.png" },
+  { name: "PixelExperience", src: "/roms/pixelexperience.png" },
+  { name: "RisingOS", src: "/roms/risingos.png" },
+] as const;
 
 const HOME_FAQS = [
   {
@@ -87,10 +103,17 @@ export default async function Home() {
     getPublicSiteSetting(),
   ]);
 
-  const services = allServices.slice(0, 5);
-  const testimonials = allTestimonials.slice(0, 2);
-  const articles = allArticles.slice(0, 3);
-
+  const heroStripServices = allServices.slice(0, 4);
+  const gridServices = allServices.slice(0, 6);
+  const tabTestimonials = allTestimonials.slice(0, 3).map((t) => ({
+    id: t.id,
+    customerName: t.customerName,
+    serviceName: t.deviceType ?? null,
+    content: t.review,
+    rating: t.rating ?? 5,
+    imageUrl: t.imageUrl ?? null,
+  }));
+  const latestArticles = allArticles.slice(0, 3);
   const priceLabel = setting?.minPriceLabel || "mulai dari Rp50.000";
   const whatsappConfigured = Boolean(setting?.whatsappNumber?.trim());
 
@@ -108,424 +131,582 @@ export default async function Home() {
   };
 
   return (
-    <div className="page-canvas-hero min-h-screen">
+    <div className="page-canvas-hero min-h-screen bg-white">
       <JsonLd data={homeFaqLd} />
       <PublicHeader active="beranda" overlay />
 
       <main id="main">
-        {/* Hero sticky dengan efek paralaks; konten di bawahnya meluncur naik menutupi hero. */}
-        <ParallaxHero>
-          <HeroBackground />
-          <div className="parallax-hero__content relative z-[2] mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-10 px-4 pb-24 pt-28 lg:grid-cols-12 lg:gap-14 lg:px-8 lg:pb-24 lg:pt-[calc(118*var(--u))]">
-            <div className="lg:col-span-7">
-              <p className="font-medium uppercase tracking-[0.045em] text-[#34d399] text-[13px] lg:text-[clamp(13px,calc(14.5*var(--u)),16px)]">
-                Jasa Root Android &middot; Unbrick EDL 9008 &middot; Fix Bootloop &amp; Custom ROM
-              </p>
-              <h1 className="mt-4 font-heading text-[2.25rem] font-semibold leading-[1.02] tracking-[-0.03em] md:text-[3.5rem] lg:text-[clamp(2.75rem,calc(65*var(--u)),4.25rem)] lg:leading-[0.97]">
-                <span className="bg-[linear-gradient(180deg,#ffffff_0%,#ffffff_45%,#c3c6cc_100%)] bg-clip-text text-transparent">
-                  Servis software
-                </span>{" "}
-                <span className="bg-[linear-gradient(90deg,#a7f3d0_0%,#34d399_50%,#0d9488_100%)] bg-clip-text text-transparent">
-                  Android,
-                </span>{" "}
-                <span className="bg-[linear-gradient(180deg,#ffffff_0%,#ffffff_45%,#c3c6cc_100%)] bg-clip-text text-transparent">
-                  tanpa perlu ke toko.
-                </span>
-              </h1>
-              <p className="hero-reveal hero-reveal-2 mt-6 max-w-xl text-base leading-[1.55] text-[#aeb4bd] lg:text-[clamp(1rem,calc(19.5*var(--u)),1.25rem)] lg:leading-[1.51]">
-                Jasa root Magisk/KernelSU, unbrick mati total, fix bootloop, stuck logo, custom ROM,
-                dan flash firmware secara remote.{" "}
-                <span className="text-[#e9ecf0]">
-                  Konsultasi dulu via WhatsApp; harga disepakati sebelum eksekusi.
-                </span>
+        {/* =================================================================
+            BAND 1–2: Full-Bleed Dark Photo Hero (computer-repair-128)
+            ================================================================= */}
+        <section className="page-hero-dark relative min-h-[640px] pt-32 pb-40 lg:min-h-[720px] lg:pt-40 lg:pb-48">
+          <div className="absolute inset-0 z-0" aria-hidden="true">
+            <Image
+              src="/images/redesign/hero-android-lab.jpg"
+              alt="Meja kerja perbaikan software Android remote TechFixSoftware"
+              fill
+              priority
+              fetchPriority="high"
+              sizes="100vw"
+              className="object-cover object-center opacity-50"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(110deg, rgba(11,18,32,0.95) 0%, rgba(11,18,32,0.82) 52%, rgba(15,118,110,0.34) 100%)",
+              }}
+            />
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-[1200px] px-4 lg:px-8">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#2DD4BF] backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-[#2DD4BF]" />
+                Spesialis Software Android Remote &middot; Se-Indonesia
               </p>
 
-              <div className="hero-reveal hero-reveal-3 mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
-                <a
-                  href="#konsultasi"
-                  className="inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[image:var(--cta-gradient)] px-6 text-[15px] font-bold text-[#041a14] shadow-[0_8px_28px_rgba(16,185,129,0.30)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:ring-offset-2 focus-visible:ring-offset-[#06090F]"
-                >
-                  Konsultasi sekarang
+              <h1 className="mt-6 font-heading text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.75rem]">
+                Servis Software Android, Tanpa Perlu ke Toko.
+              </h1>
+
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+                Tangani bootloop, mati total EDL 9008, root Magisk/KernelSU, unlock bootloader,
+                hingga install custom ROM secara remote. Biaya {priceLabel}, disepakati sebelum
+                eksekusi.
+              </p>
+
+              <div className="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+                <Link href="/diagnosa" prefetch={true} className="btn-pill-outline-light">
+                  <span>Diagnosa Cepat</span>
+                </Link>
+                <a href="#konsultasi" className="btn-pill-primary">
+                  <span>Konsultasi Sekarang</span>
                   <IconArrowRight className="h-4 w-4" />
                 </a>
-                <Link
-                  href="/services"
-                  prefetch={true}
-                  className="inline-flex h-[52px] items-center justify-center rounded-[14px] border-[1.5px] border-white/85 bg-transparent px-6 text-[15px] font-semibold text-white transition-colors hover:bg-white/10"
-                >
-                  Lihat katalog layanan
-                </Link>
               </div>
             </div>
-
-            <aside className="hero-reveal hero-reveal-2 lg:col-span-5 lg:self-center">
-              <dl
-                className="rounded-[16px] border border-white/40 p-7"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(255,255,255,0.14), rgba(120,128,142,0.2))",
-                  backdropFilter: "blur(14px)",
-                  WebkitBackdropFilter: "blur(14px)",
-                }}
-              >
-                <div className="border-l-[3px] border-[#34d399] pl-4">
-                  <dt className="text-[13px] font-medium uppercase tracking-[0.13em] text-[#cfd5de]">
-                    Biaya servis
-                  </dt>
-                  <dd className="mt-2 font-heading text-xl font-semibold text-white">
-                    {priceLabel}
-                  </dd>
-                </div>
-                <div className="mt-6 border-t border-white/20 pt-6">
-                  <dt className="border-l-[3px] border-[#34d399] pl-4 text-[13px] font-medium uppercase tracking-[0.13em] text-[#cfd5de]">
-                    Tanpa toko fisik
-                  </dt>
-                  <dd className="border-l-[3px] border-[#34d399] pl-4 pt-2 text-sm leading-relaxed text-[#e9ecf0]">
-                    Device tidak perlu dikirim sebelum harga dan cara pengerjaan disepakati.
-                  </dd>
-                </div>
-              </dl>
-            </aside>
-          </div>
-        </ParallaxHero>
-
-        <div className="parallax-sheet">
-          <RomMarquee />
-
-        {/* Layanan unggulan: baris bergaris, bukan grid kartu (DESIGN.md §6, §8) */}
-        {services.length > 0 && (
-          <section>
-            <div className="mx-auto max-w-[1200px] px-4 py-14 lg:px-8">
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h2 className="font-heading text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-[var(--color-primary)]">
-                    Layanan yang ditangani
-                  </h2>
-                  <p className="mt-2 max-w-xl text-sm text-[var(--color-muted)]">
-                    Harga di bawah adalah penanda awal. Nominal final ditetapkan setelah kendala
-                    dipahami.
-                  </p>
-                </div>
-                <Link
-                  href="/services"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-secondary)] hover:underline"
-                >
-                  Semua layanan
-                  <IconArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <div className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-                {services.map((service) => (
-                  <Link
-                    key={service.id}
-                    href={`/services/${service.slug}`}
-                    prefetch={true}
-                    className="group grid grid-cols-1 gap-3 py-5 transition-colors hover:bg-[#0B1220]/[0.035] md:grid-cols-[1fr_auto] md:items-center md:gap-8"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius)] border border-[var(--color-border)] bg-[#fbfdfc]/65">
-                        <ServiceIcon
-                          name={service.icon}
-                          className="h-5 w-5 text-[var(--color-accent)]"
-                        />
-                      </div>
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-heading text-base font-bold text-[var(--color-primary)] group-hover:underline">
-                            {service.name}
-                          </h3>
-                          <span className="text-xs text-[var(--color-muted)]">
-                            {service.category}
-                          </span>
-                        </div>
-                        <p className="mt-1 line-clamp-2 max-w-2xl text-sm leading-relaxed text-[var(--color-muted)]">
-                          {leadParagraph(service.description)}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-6 pl-14 md:justify-end md:pl-0">
-                      <span className="font-mono text-sm font-semibold text-[var(--color-primary)]">
-                        {service.priceFromLabel}
-                      </span>
-                      <IconArrowRight className="h-4 w-4 text-[var(--color-muted)] group-hover:text-[var(--color-accent)]" />
-                    </div>
-                  </Link>
-                ))}
-              </div>
-              {/* Hub Tautan Internal: Spesialis Merek & Diagnosa Cepat */}
-              <div className="mt-8 flex flex-col gap-4 rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)]/80 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-2">
-                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-muted)]">
-                    Spesialis Merek Android
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {BRAND_PROFILES.map((brand) => (
-                      <Link
-                        key={brand.slug}
-                        href={`/merek/${brand.slug}`}
-                        className="rounded-full border border-[var(--color-border)] bg-white px-3 py-1 text-xs font-medium text-[var(--color-primary)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-secondary)]"
-                      >
-                        {brand.shortName}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-                  <Link
-                    href="/diagnosa"
-                    className="inline-flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--color-secondary)]"
-                  >
-                    <span>Diagnosa Cepat 30 Detik</span>
-                    <IconArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                  <Link
-                    href="/cek-servis"
-                    className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-[var(--color-border)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--color-primary)] transition-colors hover:bg-[#F1F4F6]"
-                  >
-                    <span>Cek Status Servis</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Alur layanan: rail 4 kolom bergaris atas, bukan kartu. */}
-        <section>
-          <div className="mx-auto max-w-[1200px] px-4 py-12 lg:px-8">
-            <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="font-heading text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-[var(--color-primary)]">
-                Alur layanan
-              </h2>
-              <Link
-                href="/cara-kerja"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-secondary)] hover:underline"
-              >
-                Lihat cara kerja layanan
-                <IconArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <ol className="grid grid-cols-1 gap-8 border-t border-[var(--color-border)] pt-6 sm:grid-cols-2 lg:grid-cols-4">
-              {SERVICE_STEPS.map((step, index) => (
-                <li key={step.title}>
-                  <span className="font-mono text-xs text-[var(--color-muted)]">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="mt-2 font-heading text-sm font-semibold text-[var(--color-primary)]">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--color-muted)]">
-                    {step.summary}
-                  </p>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 
-        {/* Persiapan pelanggan (DEC-001) */}
-        <section>
-          <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-8 px-4 py-12 md:grid-cols-12 lg:px-8">
-            <div className="md:col-span-4">
-              <h2 className="font-heading text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-[var(--color-primary)]">
-                Sebelum konsultasi
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
-                Tidak perlu keahlian teknis. Tiga hal ini cukup untuk memulai.
-              </p>
-            </div>
-            <ul className="grid gap-6 md:col-span-8 sm:grid-cols-3">
-              {PREPARATION.map((item) => (
-                <li key={item.title} className="border-l-2 border-[var(--color-border)] pl-4">
-                  <item.icon className="h-5 w-5 text-[var(--color-accent)]" />
-                  <h3 className="mt-3 font-heading text-sm font-semibold text-[var(--color-primary)]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--color-muted)]">
-                    {item.body}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* Testimoni terpilih: kutipan bergaris kiri, bukan kartu (DESIGN.md §8) */}
-        {testimonials.length > 0 && (
-          <section>
-            <div className="mx-auto max-w-[1200px] px-4 py-14 lg:px-8">
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                <h2 className="font-heading text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-[var(--color-primary)]">
-                  Kata pelanggan
-                </h2>
-                <Link
-                  href="/testimonials"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-secondary)] hover:underline"
-                >
-                  Semua testimoni
-                  <IconArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <div className="grid gap-8 md:grid-cols-2">
-                {testimonials.map((testimonial) => (
-                  <blockquote
-                    key={testimonial.id}
-                    className="border-l-2 border-[var(--color-border)] py-1 pl-5"
-                  >
-                    {testimonial.imageUrl ? (
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-muted)]">
-                        Dokumentasi servis
-                      </span>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <span className="flex items-center gap-0.5 text-[var(--color-warning)]">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <IconStarFilled
-                              key={star}
-                              className={
-                                star <= testimonial.rating
-                                  ? "h-3.5 w-3.5"
-                                  : "h-3.5 w-3.5 text-[var(--color-border)]"
-                              }
-                            />
-                          ))}
-                        </span>
-                        <span className="text-xs font-semibold text-[var(--color-primary)]">
-                          {testimonial.rating} dari 5
-                        </span>
-                      </div>
-                    )}
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--color-fg)]">
-                      {testimonial.imageUrl
-                        ? testimonial.review
-                        : `\u201c${testimonial.review}\u201d`}
-                    </p>
-                    <footer className="mt-3 text-xs text-[var(--color-muted)]">
-                      <span className="font-semibold text-[var(--color-primary)]">
-                        {testimonial.customerName}
-                      </span>
-                      <span aria-hidden="true"> &middot; </span>
-                      {testimonial.deviceType}
-                      {testimonial.imageUrl && (
-                        <>
-                          <span aria-hidden="true"> &middot; </span>
-                          <Link
-                            href="/testimonials"
-                            className="font-semibold text-[var(--color-secondary)] hover:underline"
-                          >
-                            Lihat bukti
-                          </Link>
-                        </>
-                      )}
-                    </footer>
-                  </blockquote>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Artikel terbaru: daftar editorial */}
-        {articles.length > 0 && (
-          <section>
-            <div className="mx-auto max-w-[1200px] px-4 py-14 lg:px-8">
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                <h2 className="font-heading text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-[var(--color-primary)]">
-                  Catatan servis
-                </h2>
-                <Link
-                  href="/articles"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-secondary)] hover:underline"
-                >
-                  Semua artikel
-                  <IconArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-
-              <div className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-                {articles.map((article) => (
+        {/* =================================================================
+            BAND 3–4: Overlapping 4-Card Strip + Brand Teal "Cara Kerja" Band
+            ================================================================= */}
+        <section className="band-teal band-rounded-b relative pb-20 lg:pb-28">
+          <div className="mx-auto max-w-[1200px] px-4 lg:px-8">
+            {/* Overlapping 4-Card Strip (-01 to -04) */}
+            {heroStripServices.length > 0 && (
+              <div className="relative z-20 -mt-28 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:-mt-32 lg:grid-cols-4">
+                {heroStripServices.map((srv, idx) => (
                   <Link
-                    key={article.id}
-                    href={`/articles/${article.slug}`}
+                    key={srv.id}
+                    href={`/services/${srv.slug}`}
                     prefetch={true}
-                    className="group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
+                    className="group flex flex-col justify-between rounded-2xl bg-white p-6 text-[#0B1220] shadow-[0_18px_40px_rgba(11,18,32,0.14)] transition-transform duration-200 hover:-translate-y-1"
                   >
-                    <h3 className="font-heading text-base font-semibold text-[var(--color-primary)] group-hover:underline">
-                      {article.title}
-                    </h3>
-                    <span className="shrink-0 font-mono text-xs text-[var(--color-muted)]">
-                      {formatDate(article.publishedAt)}
+                    <div>
+                      <span className="font-mono text-xs font-semibold text-[#5B6576]">
+                        &mdash; {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <h2 className="mt-3 font-heading text-lg font-bold leading-snug text-[#0B1220] transition-colors group-hover:text-[#0F766E]">
+                        {srv.name}
+                      </h2>
+                      <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#5B6576]">
+                        {leadParagraph(srv.description)}
+                      </p>
+                    </div>
+                    <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F766E]">
+                      <span>Selengkapnya</span>
+                      <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
                   </Link>
                 ))}
               </div>
-            </div>
-          </section>
-        )}
+            )}
 
-        {/* Pertanyaan Umum (selaras 1:1 dengan JSON-LD FAQPage) */}
-        <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-20">
-          <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-8 px-4 py-14 lg:grid-cols-12 lg:px-8">
-            <div className="lg:col-span-4">
-              <h2
-                id="faq-heading"
-                className="font-heading text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-[var(--color-primary)]"
-              >
-                Pertanyaan umum
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
-                Jawaban singkat seputar layanan remote, keamanan data, merek perangkat, dan biaya
-                servis.
-              </p>
-            </div>
-            <div className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)] lg:col-span-8">
-              {HOME_FAQS.map((item, idx) => (
-                <details key={item.question} open={idx === 0} className="group py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-sm font-semibold text-[var(--color-primary)] sm:text-base [&::-webkit-details-marker]:hidden">
-                    <span>{item.question}</span>
-                    <IconChevronDown className="h-4 w-4 shrink-0 text-[var(--color-muted)] transition-transform duration-200 group-open:rotate-180" />
-                  </summary>
-                  <p className="mt-2.5 pr-6 text-sm leading-relaxed text-[var(--color-muted)]">
-                    {item.answer}
-                  </p>
-                </details>
-              ))}
+            {/* How We Work Editorial Intro + Geometric Dual-Circle Artwork */}
+            <div className="mt-16 grid grid-cols-1 items-center gap-10 lg:mt-24 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/80">
+                  Cara Kerja Remote
+                </p>
+                <p className="mt-4 font-heading text-2xl font-bold leading-[1.28] text-white sm:text-3xl lg:text-[2.15rem]">
+                  Cukup siapkan PC Windows dan kabel USB di rumah. Anda bisa memantau setiap
+                  langkah pengerjaan secara langsung di layar tanpa perlu kirim HP atau keluar
+                  rumah.
+                </p>
+                <div className="mt-8">
+                  <Link href="/cara-kerja" prefetch={true} className="btn-pill-inverse">
+                    <span>Pelajari Alur Layanan</span>
+                    <IconArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="hidden justify-end lg:col-span-4 lg:flex" aria-hidden="true">
+                <svg
+                  viewBox="0 0 260 180"
+                  className="h-44 w-64 text-white"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle cx="95" cy="90" r="76" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.5" />
+                  <circle cx="165" cy="90" r="76" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1.5" />
+                  <circle cx="165" cy="90" r="36" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="4 4" />
+                </svg>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Form konsultasi (DEC-003) */}
-        <section
-          id="konsultasi"
-          className="scroll-mt-20"
-        >
-          <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-4 py-14 lg:grid-cols-12 lg:px-8">
-            <div className="lg:col-span-5">
-              <h2 className="font-heading text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-[var(--color-primary)]">
-                Mulai dari keluhan Anda
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--color-muted)]">
-                Isi empat kolom, termasuk nomor WhatsApp agar admin bisa membalas. Data tersimpan
-                sebagai lead, lalu Anda diarahkan ke WhatsApp admin dengan pesan yang sudah terisi.
+        {/* =================================================================
+            BAND 5: About / What We Offer Split + Offset Teal Backdrop Frame
+            ================================================================= */}
+        <section className="bg-white py-20 lg:py-28">
+          <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-4 lg:grid-cols-12 lg:gap-16 lg:px-8">
+            <div className="lg:col-span-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E]">
+                Tentang Kami &middot; Spesialis Software
               </p>
-              <p className="mt-4 border-t border-[var(--color-border)] pt-4 text-xs leading-relaxed text-[var(--color-muted)]">
-                Tidak ada toko fisik. Setelah form, harga dan waktu pengerjaan disepakati personal
-                via WhatsApp.
+              <h2 className="mt-3 font-heading text-3xl font-bold leading-tight tracking-[-0.02em] text-[#0B1220] sm:text-4xl">
+                Apa yang Kami Tawarkan
+              </h2>
+              <p className="mt-5 text-base leading-relaxed text-[#5B6576]">
+                TechFixSoftware berfokus penuh pada penanganan perangkat lunak Android — mulai dari
+                pemulihan bootloop, unbrick EDL 9008 / MediaTek BROM, flashing firmware resmi, root
+                Magisk &amp; KernelSU, hingga pemasangan custom ROM stabil.
+              </p>
+              <p className="mt-4 text-base leading-relaxed text-[#5B6576]">
+                Sebelum eksekusi, kami selalu menjelaskan estimasi biaya dan risiko data secara
+                terbuka via WhatsApp agar Anda mengambil keputusan dengan tenang.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/tentang" prefetch={true} className="btn-pill-outline-teal">
+                  <span>Profil Teknisi &amp; Standar Kerja</span>
+                  <IconArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative mx-auto max-w-lg pl-4 pb-4 sm:pl-6 sm:pb-6">
+                {/* Signature Offset Brand Teal Backdrop */}
+                <div
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-0 h-[85%] w-[88%] rounded-2xl bg-[#0D9488]"
+                />
+                <div className="relative overflow-hidden rounded-2xl bg-[#0B1220] shadow-xl">
+                  <Image
+                    src="/images/redesign/remote-session.jpg"
+                    alt="Proses diagnosa dan flashing software Android jarak jauh"
+                    width={960}
+                    height={720}
+                    loading="lazy"
+                    sizes="(max-width: 1024px) 100vw, 520px"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =================================================================
+            BAND 6: Services 3x2 Grid (#F4F7F6) + Overlapping Dark Photo CTA
+            ================================================================= */}
+        <section className="band-soft band-rounded-t pt-20 pb-32 lg:pt-28 lg:pb-44">
+          <div className="mx-auto max-w-[1200px] px-4 lg:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E]">
+                Katalog Layanan
+              </p>
+              <h2 className="mt-3 font-heading text-3xl font-bold tracking-[-0.02em] text-[#0B1220] sm:text-4xl">
+                Bagaimana Kami Bisa Membantu
+              </h2>
+              <p className="mt-3 text-base text-[#5B6576]">
+                Harga di bawah adalah penanda awal. Nominal final disepakati setelah kendala
+                perangkat Anda dicek terlebih dahulu.
               </p>
             </div>
-            <div className="lg:col-span-7 lg:max-w-xl">
-              <ConsultationForm
-                whatsappConfigured={whatsappConfigured}
-                whatsappNumber={setting?.whatsappNumber ?? null}
+
+            {gridServices.length > 0 && (
+              <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {gridServices.map((srv) => (
+                  <Link
+                    key={srv.id}
+                    href={`/services/${srv.slug}`}
+                    prefetch={true}
+                    className="group flex flex-col justify-between rounded-2xl bg-white p-7 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+                  >
+                    <div>
+                      <span className="inline-block rounded-full border border-[#0F766E]/35 bg-[#F0FDFA] px-3.5 py-1 text-xs font-semibold text-[#0F766E]">
+                        {srv.category}
+                      </span>
+                      <h3 className="mt-4 font-heading text-xl font-bold leading-snug text-[#0B1220] transition-colors group-hover:text-[#0F766E]">
+                        {srv.name}
+                      </h3>
+                      <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#5B6576]">
+                        {leadParagraph(srv.description)}
+                      </p>
+                    </div>
+                    <div className="mt-6 flex items-center justify-between border-t border-[#E2E8F0] pt-4">
+                      <span className="font-mono text-sm font-semibold text-[#0B1220]">
+                        {srv.priceFromLabel}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#0F766E]">
+                        <span>Detail</span>
+                        <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-10 text-center">
+              <Link href="/services" prefetch={true} className="btn-pill-outline-teal">
+                <span>Lihat Semua Katalog Layanan</span>
+                <IconArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* =================================================================
+            BAND 7: Midnight Navy (#0B1220) — Overlapping Photo CTA + Stats + Testimonials
+            ================================================================= */}
+        <section className="band-navy band-rounded relative pb-36 pt-1 lg:pb-44">
+          <div className="mx-auto max-w-[1200px] px-4 lg:px-8">
+            {/* Overlapping Dark Photo CTA Card */}
+            <div className="relative z-20 -mt-24 overflow-hidden rounded-3xl bg-[#0B1220] shadow-2xl lg:-mt-32">
+              <Image
+                src="/images/redesign/cta-precision-banner.jpg"
+                alt="Presisi penanganan software Android TechFixSoftware"
+                fill
+                loading="lazy"
+                sizes="(max-width: 1200px) 100vw, 1136px"
+                className="object-cover object-center opacity-45"
+              />
+              <div
+                className="relative z-10 px-6 py-16 text-center sm:px-12 lg:py-20"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(11,18,32,0.58) 0%, rgba(11,18,32,0.82) 100%)",
+                }}
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
+                  Diagnosa Mandiri 30 Detik
+                </p>
+                <h2 className="mt-3 font-heading text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
+                  Cepat. Aman. Transparan.
+                </h2>
+                <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/80">
+                  Belum yakin jenis kerusakan software HP Anda? Cek gejala dalam 3 klik untuk
+                  melihat estimasi tindakan dan risiko data sebelum konsultasi.
+                </p>
+                <div className="mt-8 flex flex-wrap justify-center gap-3.5">
+                  <Link href="/diagnosa" prefetch={true} className="btn-pill-inverse">
+                    <span>Mulai Diagnosa Cepat</span>
+                    <IconArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Upper Split: "Apa yang Kami Tangani" + 3 Stacked Metrics */}
+            <div className="mt-20 grid grid-cols-1 gap-12 lg:mt-24 lg:grid-cols-12 lg:gap-14">
+              <div className="lg:col-span-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
+                  Komitmen Layanan
+                </p>
+                <h2 className="mt-3 font-heading text-3xl font-bold leading-tight text-white sm:text-4xl">
+                  Menangani Bootloop, Hardbrick, hingga Custom ROM Android.
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-white/75">
+                  Setiap perangkat memiliki karakter chipset berbeda (Qualcomm, MediaTek, Exynos,
+                  Tensor). Kami memastikan langkah kerja terukur dan transparan dari awal sampai
+                  uji nyala.
+                </p>
+                <div className="mt-8">
+                  <Link href="/services" prefetch={true} className="btn-pill-primary">
+                    <span>Jelajahi Layanan</span>
+                    <IconArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="divide-y divide-white/15 border-y border-white/15 lg:col-span-7">
+                {METRICS.map((metric) => (
+                  <div
+                    key={metric.label}
+                    className="grid grid-cols-1 gap-3 py-7 sm:grid-cols-12 sm:items-center sm:gap-6"
+                  >
+                    <div className="sm:col-span-5">
+                      <p className="font-heading text-4xl font-bold tracking-tight text-[#2DD4BF] sm:text-5xl">
+                        {metric.value}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-white">{metric.label}</p>
+                    </div>
+                    <p className="text-sm leading-relaxed text-white/75 sm:col-span-7">
+                      {metric.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Lower Split: Interactive Tabbed Testimonials */}
+            {tabTestimonials.length > 0 && (
+              <div className="mt-20 border-t border-white/15 pt-20 lg:mt-24 lg:pt-24">
+                <TestimonialTabs testimonials={tabTestimonials} />
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* =================================================================
+            BAND 8: Overlapping Guarantee Card + Supported ROMs & Brands + Articles
+            ================================================================= */}
+        <section className="bg-white pb-20 pt-1 lg:pb-28">
+          <div className="mx-auto max-w-[1200px] px-4 lg:px-8">
+            {/* Overlapping White Guarantee Card */}
+            <div className="relative z-20 -mt-24 grid grid-cols-1 items-center gap-8 rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-[0_24px_60px_rgba(11,18,32,0.12)] sm:p-10 lg:-mt-28 lg:grid-cols-12 lg:gap-12 lg:p-12">
+              <div className="lg:col-span-6">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0FDFA] px-3.5 py-1 text-xs font-semibold text-[#0F766E]">
+                  <IconShieldCheck className="h-4 w-4" />
+                  <span>Garansi Transparansi</span>
+                </span>
+                <h2 className="mt-4 font-heading text-2xl font-bold leading-tight text-[#0B1220] sm:text-3xl lg:text-4xl">
+                  Harga Disepakati di Muka, Progres Bisa Dipantau
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-[#5B6576]">
+                  Tidak ada biaya tersembunyi. Sebelum flashing atau root dilakukan, Anda menerima
+                  estimasi jelas dan kode pelacakan untuk mengecek progres penanganan kapan saja.
+                </p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link href="/cek-servis" prefetch={true} className="btn-pill-primary">
+                    <span>Cek Status Servis</span>
+                    <IconArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link href="/testimonials" prefetch={true} className="btn-pill-outline-teal">
+                    <span>Lihat Bukti Servis</span>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6">
+                <div className="overflow-hidden rounded-2xl bg-[#F4F7F6]">
+                  <Image
+                    src="/testimonials/bukti-unbrick-poco-m4-pro.jpg"
+                    alt="Dokumentasi bukti keberhasilan unbrick dan pemulihan Android TechFixSoftware"
+                    width={900}
+                    height={675}
+                    loading="lazy"
+                    sizes="(max-width: 1024px) 100vw, 520px"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Partners / Supported ROMs & Brands Grid (4x2 Tiles) */}
+            <div className="mt-20 lg:mt-24">
+              <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
+                <div className="lg:col-span-6">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E]">
+                    Ekosistem Custom ROM &amp; Merek
+                  </p>
+                  <h2 className="mt-2 font-heading text-3xl font-bold tracking-[-0.02em] text-[#0B1220] sm:text-4xl">
+                    Mendukung 14+ Custom ROM &amp; Merek Utama
+                  </h2>
+                </div>
+                <p className="text-base leading-relaxed text-[#5B6576] lg:col-span-6">
+                  Baik kembali ke firmware resmi pabrik maupun upgrade ke Custom ROM ringan dan
+                  stabil — pilih panduan berdasarkan merek perangkat Android Anda.
+                </p>
+              </div>
+
+              <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {FEATURED_ROMS.map((rom) => (
+                  <div
+                    key={rom.name}
+                    className="flex h-24 items-center justify-center gap-3 rounded-2xl bg-[#F4F7F6] px-4 transition-colors hover:bg-[#EAF2F0]"
+                  >
+                    <Image
+                      src={rom.src}
+                      alt={rom.name}
+                      width={34}
+                      height={34}
+                      loading="lazy"
+                      className="h-8 w-8 object-contain"
+                    />
+                    <span className="font-heading text-sm font-bold text-[#0B1220]">
+                      {rom.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Quick Brand Pills */}
+              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-[#5B6576]">
+                  Panduan Merek:
+                </span>
+                {BRAND_PROFILES.map((brand) => (
+                  <Link
+                    key={brand.slug}
+                    href={`/merek/${brand.slug}`}
+                    className="rounded-full border border-[#CBD5E1] bg-white px-4 py-1.5 text-xs font-semibold text-[#0B1220] transition-colors hover:border-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#0F766E]"
+                  >
+                    {brand.shortName}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Latest Articles (3-Column Cards) */}
+            {latestArticles.length > 0 && (
+              <div className="mt-20 border-t border-[#E2E8F0] pt-20 lg:mt-24 lg:pt-24">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E]">
+                      Artikel &amp; Panduan Teknis
+                    </p>
+                    <h2 className="mt-2 font-heading text-3xl font-bold tracking-[-0.02em] text-[#0B1220]">
+                      Catatan Terbaru dari Teknisi
+                    </h2>
+                  </div>
+                  <Link href="/articles" prefetch={true} className="btn-pill-outline-teal !min-h-[42px] !px-5 !text-sm">
+                    <span>Semua Artikel</span>
+                    <IconArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+
+                <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+                  {latestArticles.map((article) => (
+                    <Link
+                      key={article.id}
+                      href={`/articles/${article.slug}`}
+                      prefetch={true}
+                      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+                    >
+                      <div>
+                        {article.coverImageUrl && (
+                          <div className="aspect-[16/10] w-full overflow-hidden bg-[#F4F7F6]">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={article.coverImageUrl}
+                              alt={article.title}
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          </div>
+                        )}
+                        <div className="p-6">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="rounded-full border border-[#0F766E]/30 bg-[#F0FDFA] px-3 py-0.5 font-semibold text-[#0F766E]">
+                              Panduan
+                            </span>
+                            <span className="text-[#5B6576]">
+                              {formatDate(article.publishedAt)}
+                            </span>
+                          </div>
+                          <h3 className="mt-3.5 font-heading text-lg font-bold leading-snug text-[#0B1220] transition-colors group-hover:text-[#0F766E]">
+                            {article.title}
+                          </h3>
+                          {article.content && (
+                            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#5B6576]">
+                              {leadParagraph(article.content)}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="px-6 pb-6">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F766E]">
+                          <span>Baca Selengkapnya</span>
+                          <IconArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* =================================================================
+            BAND 9: FAQ Asymmetric Split (Left 35% Title | Right 65% Accordion)
+            ================================================================= */}
+        <section className="border-t border-[#E2E8F0] bg-white py-20 lg:py-28">
+          <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-4 lg:grid-cols-12 lg:gap-14 lg:px-8">
+            <div className="lg:col-span-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E]">
+                FAQ
+              </p>
+              <h2 className="mt-2 font-heading text-3xl font-bold leading-tight tracking-[-0.02em] text-[#0B1220] sm:text-4xl">
+                Pertanyaan yang Sering Diajukan
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[#5B6576]">
+                Masih ada pertanyaan lain tentang kompatibilitas perangkat atau proses remote?
+                Langsung tanyakan lewat form konsultasi di bawah.
+              </p>
+            </div>
+
+            <div className="lg:col-span-8">
+              <FaqAccordion items={HOME_FAQS} defaultOpenFirst />
+            </div>
+          </div>
+        </section>
+
+        {/* =================================================================
+            BAND 10: Pre-Footer 50/50 Split Lead Capture Band (#0B1220)
+            ================================================================= */}
+        <section id="konsultasi" className="band-navy overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="px-4 py-16 sm:px-8 lg:col-span-6 lg:py-20 lg:pl-[max(2rem,calc((100vw-1200px)/2+2rem))] lg:pr-12">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
+                Dukungan Remote 08.00 – 22.00 WIB
+              </p>
+              <h2 className="mt-3 font-heading text-3xl font-bold leading-tight text-white sm:text-4xl">
+                Ceritakan Kendala HP Android Anda
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-white/75">
+                Isi detail singkat di bawah — pesan otomatis terformat ke WhatsApp teknisi kami
+                untuk pengecekan awal gratis.
+              </p>
+
+              <div className="mt-7">
+                <ConsultationForm
+                  variant="dark"
+                  whatsappConfigured={whatsappConfigured}
+                  whatsappNumber={setting?.whatsappNumber ?? null}
+                />
+              </div>
+            </div>
+
+            <div className="relative min-h-[320px] lg:col-span-6 lg:min-h-full">
+              <Image
+                src="/images/redesign/hero-android-lab.jpg"
+                alt="Konsultasi teknis perbaikan software Android TechFixSoftware"
+                fill
+                loading="lazy"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/70 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0B1220]/60 lg:to-transparent"
               />
             </div>
           </div>
         </section>
-        </div>
       </main>
 
+      {/* ===================================================================
+          BAND 11: Brand Teal Footer (#0F766E)
+          =================================================================== */}
       <PublicFooter />
     </div>
   );
