@@ -95,7 +95,7 @@ export function PromoPopup({
           </div>
           <div className="absolute bottom-4 left-5 right-5 z-10 hidden md:block">
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#2DD4BF]">
-              Servis Software Android Remote
+              Cepat, Aman &amp; Murah
             </p>
           </div>
         </div>

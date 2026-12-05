@@ -165,7 +165,7 @@ export default async function Home() {
             <div className="max-w-2xl">
               <p className="animate-hero-1 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#2DD4BF] backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-[#2DD4BF]" />
-                Spesialis Software Android Remote &middot; Se-Indonesia
+                Cepat, Aman &amp; Murah
               </p>
 
               <h1 className="animate-hero-2 mt-6 font-heading text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.75rem]">
