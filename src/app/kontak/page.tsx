@@ -4,6 +4,7 @@ import { PublicHeader } from "@/components/public/public-header";
 import { PublicFooter } from "@/components/public/public-footer";
 import { ConsultationForm } from "@/components/public/consultation-form";
 import { JsonLd } from "@/components/seo/json-ld";
+import { TrackedWaLink } from "@/components/seo/tracked-wa-link";
 import { getPublicSiteSetting } from "@/lib/public-data";
 import { breadcrumb, pageSeo } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -135,15 +136,15 @@ export default async function KontakPage() {
               </ul>
 
               {directWaUrl && (
-                <a
+                <TrackedWaLink
                   href={directWaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  source="kontak_direct"
+                  complaintHint="Klik Chat Langsung via WhatsApp di halaman /kontak"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-surface)]"
                 >
                   <IconBrandWhatsapp className="h-4 w-4 text-[#16a34a]" />
                   Chat Langsung via WhatsApp
-                </a>
+                </TrackedWaLink>
               )}
             </div>
           </div>

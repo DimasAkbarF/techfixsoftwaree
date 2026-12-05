@@ -3,6 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { normalizePhone } from "@/lib/phone";
+import { trackEvent } from "@/components/seo/google-analytics";
+import {
+  appendRefCodeToWaUrl,
+  triggerAutoWaCapture,
+} from "@/lib/wa-client-tracker";
 import {
   IconArrowRight,
   IconBrandWhatsapp,
@@ -343,6 +348,22 @@ export function QuickDiagnosis({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => {
+                  trackEvent("whatsapp_direct_click", {
+                    source: "diagnosa",
+                    brand,
+                    symptom: symptom!.id,
+                  });
+                  const refCode = triggerAutoWaCapture({
+                    source: "DIAGNOSA_WA",
+                    deviceType: brand,
+                    serviceSlug: symptom!.serviceSlug,
+                    serviceMode: modeId === "offline" ? "OFFLINE" : "REMOTE",
+                    complaint: `Hasil Diagnosa Cepat: ${symptom!.label} (${mode!.label})`,
+                    pagePath: "/diagnosa",
+                  });
+                  e.currentTarget.href = appendRefCodeToWaUrl(whatsappUrl, refCode);
+                }}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-[12px] bg-[image:var(--cta-gradient)] px-5 text-sm font-bold text-[#041a14] shadow-[var(--cta-shadow)] transition-all hover:brightness-105"
               >
                 <IconBrandWhatsapp className="h-5 w-5" />

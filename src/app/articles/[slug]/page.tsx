@@ -2,10 +2,12 @@ import * as React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  getPublicSiteSetting,
   getPublishedArticleBySlug,
   getPublishedArticles,
   getPublishedServices,
 } from "@/lib/public-data";
+import { TrackedWaLink } from "@/components/seo/tracked-wa-link";
 import { parseArticleBlocks } from "@/lib/article-blocks";
 import { pickRelatedArticles, pickRelatedServicesForArticle } from "@/lib/related-content";
 import { Button } from "@/components/ui/button";
@@ -19,6 +21,7 @@ import { SITE_AUTHOR, SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 import {
   IconArrowRight,
+  IconBrandWhatsapp,
   IconChevronRight,
   IconCalendar,
   IconClock,
@@ -92,10 +95,11 @@ export default async function ArticleDetailPage({
 }) {
   const { slug } = await params;
 
-  const [article, allArticles, allServices] = await Promise.all([
+  const [article, allArticles, allServices, siteSetting] = await Promise.all([
     getPublishedArticleBySlug(slug),
     getPublishedArticles(),
     getPublishedServices(),
+    getPublicSiteSetting(),
   ]);
 
   if (!article) {
@@ -133,6 +137,14 @@ export default async function ArticleDetailPage({
     modifiedTime.getTime() - publishedTime!.getTime() > 24 * 60 * 60 * 1000;
 
   const articleUrl = `${SITE_URL}/articles/${article.slug}`;
+  const cleanWa = siteSetting?.whatsappNumber?.replace(/\D/g, "").replace(/^0/, "62") ?? "";
+  const contextualWaUrl =
+    cleanWa.length >= 10
+      ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(
+          `Halo TechFixSoftware, saya membaca panduan "${article.title}" dan butuh konsultasi remote. Tipe HP: `
+        )}`
+      : null;
+  const midBlockIndex = blocks.length >= 4 ? Math.floor(blocks.length / 2) - 1 : -1;
 
   const articleLd = {
     "@context": "https://schema.org",
@@ -258,42 +270,33 @@ export default async function ArticleDetailPage({
           {/* Konten Artikel Terstruktur (H2 / H3 / UL / P untuk Google & Answer Engine) */}
           <div className="space-y-4 font-sans text-base leading-relaxed text-[var(--color-fg)]">
             {blocks.map((block, index) => {
+              let renderedBlock: React.ReactNode;
               if (block.type === "h2") {
-                return (
+                renderedBlock = (
                   <h2
-                    key={index}
                     id={h2IdByBlockIndex.get(index)}
                     className="scroll-mt-24 pt-4 font-heading text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-primary)]"
                   >
                     {block.text}
                   </h2>
                 );
-              }
-              if (block.type === "h3") {
-                return (
-                  <h3
-                    key={index}
-                    className="pt-2 font-heading text-base sm:text-lg font-semibold text-[var(--color-primary)]"
-                  >
+              } else if (block.type === "h3") {
+                renderedBlock = (
+                  <h3 className="pt-2 font-heading text-base sm:text-lg font-semibold text-[var(--color-primary)]">
                     {block.text}
                   </h3>
                 );
-              }
-              if (block.type === "ul") {
-                return (
-                  <ul key={index} className="list-disc space-y-2 pl-5 text-[var(--color-fg)]">
+              } else if (block.type === "ul") {
+                renderedBlock = (
+                  <ul className="list-disc space-y-2 pl-5 text-[var(--color-fg)]">
                     {block.items.map((item, itemIdx) => (
                       <li key={itemIdx}>{item}</li>
                     ))}
                   </ul>
                 );
-              }
-              if (block.type === "table") {
-                return (
-                  <div
-                    key={index}
-                    className="overflow-x-auto rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)]"
-                  >
+              } else if (block.type === "table") {
+                renderedBlock = (
+                  <div className="overflow-x-auto rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)]">
                     <table className="w-full border-collapse text-left text-sm">
                       <thead className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
                         <tr>
@@ -329,8 +332,44 @@ export default async function ArticleDetailPage({
                     </table>
                   </div>
                 );
+              } else {
+                renderedBlock = <p>{block.text}</p>;
               }
-              return <p key={index}>{block.text}</p>;
+
+              return (
+                <React.Fragment key={index}>
+                  {renderedBlock}
+                  {index === midBlockIndex && contextualWaUrl && (
+                    <aside className="my-6 rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+                      <p className="font-heading text-base font-bold text-[var(--color-primary)]">
+                        Butuh Bantuan Teknisi untuk Masalah Ini?
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">
+                        Pengerjaan remote via AnyDesk/UltraViewer dipantau langsung di layar PC Anda. Mulai Rp50.000, bayar setelah beres.
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                        <TrackedWaLink
+                          href={contextualWaUrl}
+                          source="article_mid"
+                          label={article.slug}
+                          serviceSlug={relatedServices[0]?.slug}
+                          complaintHint={`Klik WA dari artikel: "${article.title}"`}
+                          className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-[image:var(--cta-gradient)] px-4 text-xs font-bold text-[#041a14] shadow-[var(--cta-shadow)] transition-all hover:brightness-105"
+                        >
+                          <IconBrandWhatsapp className="h-4 w-4" />
+                          <span>Konsultasi via WhatsApp</span>
+                        </TrackedWaLink>
+                        <Link
+                          href="/diagnosa"
+                          className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[var(--color-border)] px-3.5 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-bg)]"
+                        >
+                          Cek Diagnosa 30 Detik
+                        </Link>
+                      </div>
+                    </aside>
+                  )}
+                </React.Fragment>
+              );
             })}
           </div>
 
@@ -348,16 +387,31 @@ export default async function ArticleDetailPage({
                   Konsultasikan kendala Android Anda langsung via WhatsApp. Harga mulai dari Rp50.000.
                 </p>
               </div>
-              <Link href={relatedServices[0] ? `/services/${relatedServices[0].slug}` : "/services"}>
-                <Button variant="primary" size="sm" className="gap-2 shrink-0">
-                  <IconMessageCircle className="w-4 h-4" />
-                  <span>
-                    {relatedServices[0]
-                      ? `Konsultasi ${relatedServices[0].name}`
-                      : "Konsultasi Sekarang"}
-                  </span>
-                </Button>
-              </Link>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                {contextualWaUrl && (
+                  <TrackedWaLink
+                    href={contextualWaUrl}
+                    source="article_bottom"
+                    label={article.slug}
+                    serviceSlug={relatedServices[0]?.slug}
+                    complaintHint={`Klik WA dari bagian bawah artikel: "${article.title}"`}
+                    className="inline-flex h-9 items-center justify-center gap-2 rounded-[var(--radius)] bg-[image:var(--cta-gradient)] px-4 text-xs font-bold text-[#041a14] shadow-[var(--cta-shadow)] transition-all hover:brightness-105"
+                  >
+                    <IconBrandWhatsapp className="w-4 h-4" />
+                    <span>Chat WhatsApp</span>
+                  </TrackedWaLink>
+                )}
+                <Link href={relatedServices[0] ? `/services/${relatedServices[0].slug}` : "/services"}>
+                  <Button variant="primary" size="sm" className="gap-2 shrink-0">
+                    <IconMessageCircle className="w-4 h-4" />
+                    <span>
+                      {relatedServices[0]
+                        ? `Konsultasi ${relatedServices[0].name}`
+                        : "Konsultasi Sekarang"}
+                    </span>
+                  </Button>
+                </Link>
+              </div>
             </div>
             {relatedServices.length > 0 && (
               <div className="flex flex-wrap items-center gap-3 border-t border-[var(--color-border)] pt-3 text-xs">
@@ -412,6 +466,30 @@ export default async function ArticleDetailPage({
           )}
         </article>
       </main>
+
+      {contextualWaUrl && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 px-4 py-2.5 backdrop-blur md:hidden">
+          <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold text-[var(--color-primary)]">
+                Servis Remote Se-Indonesia
+              </p>
+              <p className="text-[11px] text-[var(--color-muted)]">Mulai Rp50.000 · Pantau Real-Time</p>
+            </div>
+            <TrackedWaLink
+              href={contextualWaUrl}
+              source="article_sticky_mobile"
+              label={article.slug}
+              serviceSlug={relatedServices[0]?.slug}
+              complaintHint={`Klik WA sticky mobile dari artikel: "${article.title}"`}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-[image:var(--cta-gradient)] px-4 text-xs font-bold text-[#041a14] shadow-[var(--cta-shadow)]"
+            >
+              <IconBrandWhatsapp className="h-4 w-4" />
+              <span>Chat WA</span>
+            </TrackedWaLink>
+          </div>
+        </div>
+      )}
 
       <PublicFooter />
     </div>

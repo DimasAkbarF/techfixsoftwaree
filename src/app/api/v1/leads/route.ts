@@ -180,6 +180,24 @@ export async function POST(request: NextRequest) {
           complaint,
           serviceId: validServiceId,
           status: "NEW",
+          source: "WEB_FORM",
+          landingPage: request.headers.get("referer")
+            ? (() => {
+                try {
+                  return new URL(request.headers.get("referer")!).pathname.slice(0, 180);
+                } catch {
+                  return null;
+                }
+              })()
+            : null,
+          activities: {
+            create: {
+              kind: "AUTO_CAPTURE",
+              message: `Otomatis tercatat dari Form Konsultasi Website${
+                serviceName ? ` (${serviceName})` : ""
+              }`,
+            },
+          },
         },
       });
     }

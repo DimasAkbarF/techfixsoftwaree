@@ -9,6 +9,7 @@ import {
   sendCustomerMessageToTelegram,
   syncTelegramUpdatesIfLocal,
 } from "@/lib/telegram-chat";
+import { syncChatSessionToLead } from "@/lib/lead-capture";
 
 export const dynamic = "force-dynamic";
 
@@ -291,6 +292,17 @@ export async function POST(request: NextRequest) {
         data: { telegramMsgId },
       });
     }
+
+    // Auto-capture: log pesan lanjutan ke riwayat Lead agar tersimpan permanen
+    await syncChatSessionToLead({
+      chatSessionId: session.id,
+      shortCode: session.shortCode,
+      customerName: session.customerName,
+      customerPhone: session.customerPhone,
+      messageText: text,
+      pagePath: session.pagePath,
+      isNewMessage: true,
+    });
 
     return NextResponse.json(
       {

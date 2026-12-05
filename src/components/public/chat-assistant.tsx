@@ -17,6 +17,7 @@ import {
 } from "@/lib/assistant";
 import { CS_TEMPLATES } from "@/lib/cs-templates";
 import { normalizePhone } from "@/lib/phone";
+import { TrackedWaLink } from "@/components/seo/tracked-wa-link";
 
 type ChatMode = "BOT" | "LIVE_CS";
 
@@ -909,15 +910,21 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                           </button>
                         )}
                         {item.whatsappUrl && (
-                          <a
+                          <TrackedWaLink
                             href={item.whatsappUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            source="bot_faq_wa"
+                            captureSource="BOT_WA"
+                            label={item.whatsappLabel || "bot_whatsapp"}
+                            complaintHint={
+                              item.sourceUserText
+                                ? `Tanya via Bot FAQ lalu klik WA: "${item.sourceUserText}"`
+                                : `Klik "${item.whatsappLabel || "Lanjut ke WhatsApp"}" dari Bot FAQ`
+                            }
                             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0D9488]"
                           >
                             <IconBrandWhatsapp className="h-4 w-4 shrink-0" />
                             {item.whatsappLabel || "Lanjut ke WhatsApp"}
-                          </a>
+                          </TrackedWaLink>
                         )}
                       </div>
                     )}
@@ -1048,9 +1055,9 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                 <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[#0F766E]/25 bg-white px-3.5 py-2.5 text-xs text-[var(--color-secondary)] shadow-xs">
                   <span className="font-medium">Dimas sedang mengetik</span>
                   <span className="inline-flex items-center gap-1" aria-hidden="true">
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-accent)] [animation-delay:0ms]" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-accent)] [animation-delay:150ms]" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-accent)] [animation-delay:300ms]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-accent)] [animation-delay:0ms]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-accent)] [animation-delay:200ms]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-accent)] [animation-delay:400ms]" />
                   </span>
                 </div>
               </div>
@@ -1062,9 +1069,9 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                 <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[var(--color-border)] bg-white px-3.5 py-2.5 text-xs text-[var(--color-muted)] shadow-xs">
                   <span>{connectingCs ? "Menghubungkan ke Dimas" : "Sedang mengetik"}</span>
                   <span className="inline-flex items-center gap-1" aria-hidden="true">
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-accent)] [animation-delay:0ms]" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-accent)] [animation-delay:150ms]" />
-                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--color-accent)] [animation-delay:300ms]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-accent)] [animation-delay:0ms]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-accent)] [animation-delay:200ms]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-accent)] [animation-delay:400ms]" />
                   </span>
                 </div>
               </div>
@@ -1155,16 +1162,16 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
       {/* Floating launcher stack: WhatsApp + Chat */}
       <div className="flex flex-col items-end gap-2.5">
         {!open && directWhatsappUrl && (
-          <a
+          <TrackedWaLink
             href={directWhatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            source="floating_wa_launcher"
+            complaintHint="Klik tombol WhatsApp melayang (floating button)"
             title="Chat WhatsApp"
             aria-label="Chat WhatsApp TechFixSoftware"
             className="flex h-12 w-12 items-center justify-center rounded-full bg-[#15803D] text-white shadow-[0_10px_28px_rgba(21,128,61,0.38)] transition-all duration-150 hover:scale-[1.03] hover:bg-[#166534] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34d399] focus-visible:ring-offset-2 sm:h-14 sm:w-14"
           >
             <IconBrandWhatsapp className="h-6 w-6 shrink-0" stroke={1.9} />
-          </a>
+          </TrackedWaLink>
         )}
         <button
           ref={launcherRef}

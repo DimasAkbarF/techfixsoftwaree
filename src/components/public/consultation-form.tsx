@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Alert } from "@/components/ui/alert";
 import { trackEvent } from "@/components/seo/google-analytics";
+import { TrackedWaLink } from "@/components/seo/tracked-wa-link";
 import {
   IconBrandWhatsapp,
   IconLoader2,
@@ -247,24 +248,24 @@ export function ConsultationForm({
         </Button>
 
         {whatsappConfigured && whatsappNumber && (
-          <a
+          <TrackedWaLink
             href={`https://wa.me/${whatsappNumber.replace(/\D/g, "").replace(/^0/, "62")}?text=${encodeURIComponent(
               serviceName
                 ? `Halo TechFixSoftware, saya ingin konsultasi langsung terkait ${serviceName}.`
                 : "Halo TechFixSoftware, saya ingin konsultasi servis software Android."
             )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() =>
-              trackEvent("whatsapp_direct_click", {
-                service: serviceName || "general",
-              })
+            source="consultation_form_direct"
+            label={serviceName || "general"}
+            complaintHint={
+              serviceName
+                ? `Klik Chat WA 1-Klik pada layanan: ${serviceName}`
+                : "Klik Chat WA 1-Klik di form konsultasi"
             }
             className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius)] border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5 text-xs font-semibold text-[var(--color-primary)] transition-colors hover:bg-[var(--color-surface)]"
           >
             <IconBrandWhatsapp className="h-4 w-4 text-[#16a34a]" />
             Atau Chat WhatsApp Langsung (1 Klik)
-          </a>
+          </TrackedWaLink>
         )}
 
         <p className="text-center text-[11px] text-[var(--color-muted)] leading-relaxed">

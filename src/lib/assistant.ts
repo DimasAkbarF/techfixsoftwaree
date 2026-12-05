@@ -111,9 +111,9 @@ const ANDROID_BRANDS = [
 ];
 
 const CONFUSED_RESPONSES = [
-  "Hmm... 🤔 saya agak bingung nih nangkap maksudnya. Sepertinya pertanyaan itu di luar topik servis software Android TechFixSoftware ya?",
-  "Waduh, saya jadi garuk-garuk kepala nih 😅 Maaf ya, saya cuma paham seputar servis software Android di TechFixSoftware (bootloop, unbrick, root, custom ROM, biaya, atau cara servis remote).",
-  "Ehh bentar... saya agak nge-lag memproses pertanyaan itu 🤔 Coba tanyakan seputar kendala HP Android Anda, atau kalau butuh info lain langsung tanya admin saja ya!",
+  "Maaf, pertanyaan tersebut di luar topik layanan servis software Android TechFixSoftware. Silakan tanyakan seputar bootloop, unbrick, root, custom ROM, estimasi biaya, atau cara servis remote.",
+  "Saya hanya dapat membantu informasi seputar servis software Android di TechFixSoftware (bootloop, unbrick EDL 9008, root Magisk/KernelSU, custom ROM, biaya, dan jadwal remote). Untuk hal lain, silakan hubungi CS.",
+  "Pertanyaan tersebut belum tercatat pada panduan otomatis kami. Anda dapat menanyakan kendala perangkat Android Anda atau langsung terhubung dengan CS melalui tombol di bawah.",
 ];
 
 function summarizeText(text: string, max = 195) {

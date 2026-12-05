@@ -12,6 +12,7 @@ import {
 import { normalizePhone } from "@/lib/phone";
 import { sendCustomerMessageToTelegram } from "@/lib/telegram-chat";
 import { CS_TEMPLATES } from "@/lib/cs-templates";
+import { syncChatSessionToLead } from "@/lib/lead-capture";
 
 export const dynamic = "force-dynamic";
 
@@ -190,6 +191,18 @@ export async function POST(request: NextRequest) {
         data: { telegramMsgId },
       });
     }
+
+    // Auto-capture: pastikan setiap sesi Live Chat otomatis tercatat permanen di tabel Lead
+    await syncChatSessionToLead({
+      chatSessionId: session.id,
+      shortCode: session.shortCode,
+      customerName: session.customerName,
+      customerPhone: session.customerPhone,
+      messageText: initialMessage,
+      pagePath: session.pagePath,
+      botContext: botContext?.trim() || null,
+      isNewMessage: !isNewSession,
+    });
 
     const messages = await prisma.chatMessage.findMany({
       where: { sessionId: session.id },
