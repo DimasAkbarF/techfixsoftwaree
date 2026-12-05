@@ -384,3 +384,49 @@ code, pre, .font-mono {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
 }
+
+/* Native <dialog> scroll containment & backdrop (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(11, 18, 32, 0.52);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Admin Navy Sidebar subtle top teal radiance matching brand logo */
+.admin-sidebar-shell {
+  background:
+    radial-gradient(ellipse 100% 32% at 15% 0%, rgba(20, 184, 166, 0.22) 0%, rgba(13, 148, 136, 0.05) 55%, transparent 80%),
+    linear-gradient(180deg, #0b1220 0%, #0d1626 100%);
+}
+
+/* Studio Admin cohesive teal-wash KPI card surface */
+.admin-kpi-card {
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, rgba(13, 148, 136, 0.055) 100%);
+}
+
+::selection {
+  background-color: rgba(15, 118, 110, 0.18);
+  color: #0b1220;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-receipt-root,
+  .print-receipt-root * {
+    visibility: visible;
+  }
+  .print-receipt-root {
+    position: fixed;
+    inset: 0;
+    margin: 0 auto;
+    max-width: 420px;
+    background: #ffffff;
+  }
+}

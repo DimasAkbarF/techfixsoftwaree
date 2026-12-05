@@ -1,7 +1,14 @@
 import * as React from "react";
 import { TestimonialForm } from "@/app/admin/testimonials/testimonial-form";
 
-export default function NewTestimonialPage() {
+export default async function NewTestimonialPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ name?: string; device?: string }>;
+}) {
+  const { name, device } = await searchParams;
+  const hasPrefill = Boolean(name?.trim() || device?.trim());
+
   return (
     <div className="space-y-6">
       <div>
@@ -13,7 +20,19 @@ export default function NewTestimonialPage() {
         </p>
       </div>
 
-      <TestimonialForm />
+      <TestimonialForm
+        initialData={
+          hasPrefill
+            ? {
+                customerName: name?.trim().slice(0, 100) || "",
+                deviceType: device?.trim().slice(0, 120) || "",
+                review: "",
+                rating: 5,
+                isPublished: false,
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }
