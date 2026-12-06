@@ -7,8 +7,9 @@ import { SettingsForm } from "./settings-form";
 import { PopupSettingsForm } from "./popup-settings-form";
 import { TemplatesManager } from "./templates-manager";
 import { SecuritySettings } from "./security-settings";
+import { ChatAlertSettingsForm } from "./chat-alert-settings-form";
 
-type SettingsTabId = "general" | "popup" | "templates" | "security";
+type SettingsTabId = "general" | "popup" | "chat_alert" | "templates" | "security";
 
 interface SettingsTabsProps {
   setting: SiteSettingData;
@@ -46,6 +47,12 @@ export function SettingsTabs({
               label: setting.popupEnabled ? "Popup Promo (Aktif)" : "Popup Promo & Info",
             },
             {
+              id: "chat_alert",
+              label: setting.chatCallEnabled
+                ? "Alarm Live Chat (Aktif)"
+                : "Alarm Live Chat",
+            },
+            {
               id: "templates",
               label: `Template CS & WA (${storedTemplates.length})`,
             },
@@ -74,6 +81,12 @@ export function SettingsTabs({
 
       {tab === "general" && <SettingsForm initialData={setting} />}
       {tab === "popup" && <PopupSettingsForm initialData={setting} />}
+      {tab === "chat_alert" && (
+        <ChatAlertSettingsForm
+          initialData={setting}
+          telegramConfigured={telegramConfigured}
+        />
+      )}
       {tab === "templates" && <TemplatesManager initialTemplates={storedTemplates} />}
       {tab === "security" && (
         <SecuritySettings

@@ -7,6 +7,11 @@ import { isSafeMediaUrl } from "@/lib/safe-url";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { PUBLIC_CACHE_TAGS } from "@/lib/public-data";
 import { ADMIN_CACHE_TAGS, getCachedAdminSiteSetting } from "@/lib/admin-data";
+import {
+  invalidateChatEscalationConfigCache,
+  normalizeCallMeBotUsername,
+  normalizeNtfyTopic,
+} from "@/lib/chat-escalation";
 
 const siteSettingSchema = z.object({
   brandName: z.string().min(1, "Nama brand wajib diisi").default("TechFixSoftware"),
@@ -33,6 +38,12 @@ export type SiteSettingData = {
   popupCtaLabel: string | null;
   popupCtaHref: string | null;
   popupFootnote: string | null;
+  chatCallEnabled: boolean;
+  chatCallDelaySec: number;
+  chatCallRepeatSec: number;
+  chatWaFallbackSec: number;
+  callMeBotUsername: string | null;
+  ntfyTopic: string | null;
 };
 
 function isSafeCtaHref(val: string) {
@@ -214,6 +225,114 @@ export async function updatePopupSetting(formData: FormData) {
       error: {
         code: "INTERNAL_ERROR",
         message: "Gagal menyimpan pengaturan popup ke database.",
+      },
+    };
+  }
+}
+
+const chatAlertSettingSchema = z.object({
+  chatCallEnabled: z.boolean(),
+  chatCallDelaySec: z.number().int().min(15, "Minimal 15 detik").max(300, "Maksimal 300 detik"),
+  chatCallRepeatSec: z.number().int().min(15, "Minimal 15 detik").max(180, "Maksimal 180 detik"),
+  chatWaFallbackSec: z
+    .number()
+    .int()
+    .min(0, "Minimal 0 (nonaktif)")
+    .max(600, "Maksimal 600 detik"),
+  callMeBotUsername: z
+    .string()
+    .nullable()
+    .refine(
+      (val) => val === null || /^@[A-Za-z0-9_]{3,64}$/.test(val),
+      "Format username Telegram tidak valid (contoh: @jui88jh)"
+    ),
+  ntfyTopic: z
+    .string()
+    .nullable()
+    .refine(
+      (val) => val === null || /^[A-Za-z0-9_-]{6,64}$/.test(val),
+      "Topic ntfy minimal 6 karakter (hanya huruf, angka, -, _)"
+    ),
+});
+
+export async function updateChatAlertSetting(formData: FormData) {
+  await requireAdminSession();
+
+  const chatCallEnabled = formData.get("chatCallEnabled") === "true";
+  const chatCallDelaySec = Number(formData.get("chatCallDelaySec") ?? 60);
+  const chatCallRepeatSec = Number(formData.get("chatCallRepeatSec") ?? 30);
+  const chatWaFallbackSec = Number(formData.get("chatWaFallbackSec") ?? 180);
+  const rawUsername = cleanOptional(formData.get("callMeBotUsername"));
+  const callMeBotUsername = rawUsername ? normalizeCallMeBotUsername(rawUsername) : null;
+  const rawNtfy = cleanOptional(formData.get("ntfyTopic"));
+  const ntfyTopic = rawNtfy ? normalizeNtfyTopic(rawNtfy) : null;
+
+  if (rawUsername && !callMeBotUsername) {
+    return {
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Username Telegram CallMeBot harus berupa username valid (contoh: @jui88jh).",
+      },
+    };
+  }
+
+  if (rawNtfy && !ntfyTopic) {
+    return {
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Topic ntfy minimal 6 karakter (huruf, angka, strip, atau underscore).",
+      },
+    };
+  }
+
+  const validation = chatAlertSettingSchema.safeParse({
+    chatCallEnabled,
+    chatCallDelaySec,
+    chatCallRepeatSec,
+    chatWaFallbackSec,
+    callMeBotUsername,
+    ntfyTopic,
+  });
+
+  if (!validation.success) {
+    return {
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: validation.error.issues[0]?.message || "Input pengaturan alarm tidak valid.",
+      },
+    };
+  }
+
+  try {
+    const updated = await prisma.siteSetting.upsert({
+      where: { id: "singleton" },
+      update: validation.data,
+      create: {
+        id: "singleton",
+        brandName: "TechFixSoftware",
+        minPriceLabel: "mulai dari Rp50.000",
+        ...validation.data,
+      },
+    });
+
+    invalidateChatEscalationConfigCache();
+    revalidatePath("/admin/settings");
+    revalidateTag(ADMIN_CACHE_TAGS.settings);
+
+    return {
+      success: true,
+      data: updated,
+    };
+  } catch (err: unknown) {
+    console.error("Error updating chat alert setting:", err);
+    return {
+      success: false,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Gagal menyimpan pengaturan alarm Live Chat.",
       },
     };
   }

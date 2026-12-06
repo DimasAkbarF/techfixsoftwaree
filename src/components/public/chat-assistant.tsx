@@ -129,9 +129,12 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
   // State sesi Live CS
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [sessionShortCode, setSessionShortCode] = useState<string | null>(null);
+  const [sessionCustomerName, setSessionCustomerName] = useState<string>("");
   const [connectingCs, setConnectingCs] = useState(false);
   const [sendingLive, setSendingLive] = useState(false);
   const [adminTyping, setAdminTyping] = useState(false);
+  const [csEscalated, setCsEscalated] = useState(false);
+  const [waFallback, setWaFallback] = useState(false);
   const [localCsTyping, setLocalCsTyping] = useState(false);
   const [liveError, setLiveError] = useState<string | null>(null);
   const [unreadCsCount, setUnreadCsCount] = useState(0);
@@ -159,6 +162,19 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
     return userMsgs.join(" | ").slice(0, 350);
   }, [messages]);
 
+  const waFallbackUrl = useMemo(() => {
+    if (cleanWa.length < 10) return null;
+    const customerLabel = (sessionCustomerName || preName).trim();
+    const lastUserMsg = [...messages].reverse().find((m) => m.sender === "USER")?.text?.trim();
+    const parts = [
+      "Halo TechFixSoftware,",
+      customerLabel ? `saya ${customerLabel}` : "saya pengunjung website",
+      sessionShortCode ? `(Live Chat #${sessionShortCode}).` : "(dari Live Chat).",
+      lastUserMsg ? `Keluhan: ${lastUserMsg.slice(0, 220)}` : null,
+    ].filter(Boolean);
+    return `https://wa.me/${cleanWa}?text=${encodeURIComponent(parts.join(" "))}`;
+  }, [cleanWa, messages, preName, sessionCustomerName, sessionShortCode]);
+
   const mapServerMsg = useCallback((m: ServerLiveMessage): UnifiedChatItem => {
     return {
       id: `live-${m.id}`,
@@ -183,7 +199,10 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
     initialSyncDoneRef.current = false;
     setSessionToken(null);
     setSessionShortCode(null);
+    setSessionCustomerName("");
     setAdminTyping(false);
+    setCsEscalated(false);
+    setWaFallback(false);
     setLocalCsTyping(false);
     setShowPreChatForm(false);
     setLiveError(null);
@@ -243,8 +262,11 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
           success?: boolean;
           data?: {
             shortCode: string;
+            customerName?: string;
             status: "OPEN" | "CLOSED";
             adminTyping?: boolean;
+            escalated?: boolean;
+            waFallback?: boolean;
             lastMessageAt?: string;
             messages: ServerLiveMessage[];
           };
@@ -254,13 +276,21 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
 
         const {
           shortCode,
+          customerName: serverCustomerName,
           status,
           adminTyping: isAdminTyping,
+          escalated: isEscalated,
+          waFallback: isWaFallback,
           lastMessageAt,
           messages: incoming,
         } = payload.data;
 
         setAdminTyping(Boolean(isAdminTyping));
+        setCsEscalated(Boolean(isEscalated));
+        setWaFallback(Boolean(isWaFallback));
+        if (serverCustomerName) {
+          setSessionCustomerName(serverCustomerName);
+        }
 
         if (lastMessageAt) {
           const parsedActivity = new Date(lastMessageAt).getTime();
@@ -1060,6 +1090,44 @@ export function ChatAssistant({ whatsappNumber }: { whatsappNumber?: string | nu
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-accent)] [animation-delay:400ms]" />
                   </span>
                 </div>
+              </div>
+            )}
+
+            {/* Status halus saat sistem sedang memanggil CS (menit 1 - 3) */}
+            {mode === "LIVE_CS" && csEscalated && !waFallback && !showCsTypingBubble && (
+              <div
+                className="flex justify-center"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#0F766E]/20 bg-[#f0fdfa] px-3 py-1.5 text-[11px] font-medium text-[#0F766E]">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#0F766E]" />
+                  <span>Sedang menghubungi CS secara langsung, mohon tunggu sebentar...</span>
+                </div>
+              </div>
+            )}
+
+            {/* Kartu saran pindah ke WhatsApp otomatis setelah 3 menit belum dibalas */}
+            {mode === "LIVE_CS" && waFallback && waFallbackUrl && (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3.5 shadow-xs">
+                <p className="text-xs font-semibold text-emerald-950">
+                  Butuh respon lebih cepat?
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-emerald-900/80">
+                  Lanjutkan konsultasi langsung ke WhatsApp — nama, kode chat, dan keluhan Anda
+                  sudah otomatis terisi.
+                </p>
+                <TrackedWaLink
+                  href={waFallbackUrl}
+                  source="live_chat_timeout_fallback"
+                  captureSource="BOT_WA"
+                  label="live_chat_3min_fallback"
+                  complaintHint={`Fallback WA setelah 3 menit belum dibalas (Live Chat #${sessionShortCode || "-"})`}
+                  className="mt-2.5 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-[#0F766E] px-4 text-xs font-semibold text-white transition-all hover:bg-[#0D9488] active:scale-[0.98]"
+                >
+                  <IconBrandWhatsapp className="h-4 w-4 shrink-0" />
+                  Lanjut via WhatsApp Sekarang
+                </TrackedWaLink>
               </div>
             )}
 

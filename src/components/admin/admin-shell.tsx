@@ -29,6 +29,7 @@ import {
   type ManualOrderPrefill,
 } from "@/components/admin/manual-order-dialog";
 import { AdminCommandPalette } from "@/components/admin/admin-command-palette";
+import { AdminCallAlert } from "@/components/admin/admin-call-alert";
 
 interface AdminShellContextValue {
   openManualOrder: (
@@ -498,6 +499,7 @@ export function AdminShell({
         onOpenManualOrder={() => openManualOrder()}
         unreadChatsCount={meta.unreadChatsCount}
       />
+      <AdminCallAlert />
     </AdminShellContext.Provider>
   );
 }
