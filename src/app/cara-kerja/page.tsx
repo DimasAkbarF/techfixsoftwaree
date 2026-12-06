@@ -7,6 +7,7 @@ import { Reveal } from "@/components/public/reveal";
 import { SERVICE_STEPS } from "@/lib/service-flow";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumb, pageSeo } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { IconArrowRight, IconDeviceDesktop, IconMapPin } from "@tabler/icons-react";
 
 export const revalidate = 300;
@@ -58,6 +59,16 @@ export default function CaraKerjaPage() {
       </PageHero>
 
       <main id="main">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: `Cara Kerja Servis Remote — ${SITE_NAME}`,
+            url: `${SITE_URL}/cara-kerja`,
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            about: { "@id": `${SITE_URL}/#business` },
+          }}
+        />
         <JsonLd
           data={breadcrumb([
             { name: "Beranda", path: "/" },

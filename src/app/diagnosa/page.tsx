@@ -6,6 +6,7 @@ import { PageHero } from "@/components/public/page-hero";
 import { QuickDiagnosis } from "@/components/public/quick-diagnosis";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumb, pageSeo } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -34,6 +35,16 @@ export default async function DiagnosaPage() {
       />
 
       <main id="main" className="mx-auto max-w-[1200px] px-4 py-14 lg:px-8 lg:py-20">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            name: `Diagnosa Cepat — ${SITE_NAME}`,
+            url: `${SITE_URL}/diagnosa`,
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            about: { "@id": `${SITE_URL}/#business` },
+          }}
+        />
         <JsonLd
           data={breadcrumb([
             { name: "Beranda", path: "/" },

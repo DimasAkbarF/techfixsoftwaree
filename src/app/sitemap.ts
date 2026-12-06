@@ -20,16 +20,21 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
   { url: `${SITE_URL}/ketentuan`, changeFrequency: "yearly", priority: 0.5 },
 ];
 
+const FALLBACK_RELEASE_DATE = Date.parse("2026-12-06T00:00:00Z");
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, articles] = await Promise.all([
     getPublishedServices(),
     getPublishedArticles(),
   ]);
 
-  const latestContentDate = [
+  const contentDates = [
     ...services.map((s) => new Date(s.updatedAt).getTime()),
     ...articles.map((a) => new Date(a.updatedAt).getTime()),
-  ].reduce((max, t) => (t > max ? t : max), Date.now());
+  ].filter((t) => Number.isFinite(t));
+
+  const latestContentDate =
+    contentDates.length > 0 ? Math.max(...contentDates) : FALLBACK_RELEASE_DATE;
   const siteLastMod = new Date(latestContentDate);
 
   return [

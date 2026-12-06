@@ -46,8 +46,9 @@ export default async function KontakPage() {
   const contactLd = {
     "@context": "https://schema.org",
     "@type": "ContactPage",
-    name: `Kontak & Konsultasi ${SITE_NAME}`,
+    name: `Kontak Kami — ${SITE_NAME}`,
     url: `${SITE_URL}/kontak`,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: { "@id": `${SITE_URL}/#business` },
   };
 

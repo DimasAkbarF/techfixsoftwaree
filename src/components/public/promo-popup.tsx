@@ -16,6 +16,24 @@ export interface PromoPopupProps {
   footnote?: string | null;
 }
 
+const PROMO_SESSION_KEY = "tf_promo_seen_v1";
+
+function hasSeenPromoInSession(): boolean {
+  try {
+    return window.sessionStorage.getItem(PROMO_SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markPromoSeenInSession(): void {
+  try {
+    window.sessionStorage.setItem(PROMO_SESSION_KEY, "1");
+  } catch {
+    // Abaikan bila mode privat browser memblokir sessionStorage.
+  }
+}
+
 export function PromoPopup({
   enabled,
   badge,
@@ -27,23 +45,47 @@ export function PromoPopup({
   footnote,
 }: PromoPopupProps) {
   const dialogRef = React.useRef<HTMLDialogElement>(null);
-
-  React.useEffect(() => {
-    if (!enabled || !title?.trim()) return;
-
-    const timer = window.setTimeout(() => {
-      const dialog = dialogRef.current;
-      if (dialog && !dialog.open) {
-        dialog.showModal();
-      }
-    }, 500);
-
-    return () => window.clearTimeout(timer);
-  }, [enabled, title]);
+  const pressedOutsideRef = React.useRef(false);
 
   const dismiss = React.useCallback(() => {
-    dialogRef.current?.close();
+    markPromoSeenInSession();
+    const dialog = dialogRef.current;
+    if (dialog) {
+      dialog.returnValue = "";
+      dialog.close();
+    }
   }, []);
+
+  React.useEffect(() => {
+    if (!enabled || !title?.trim() || hasSeenPromoInSession()) return;
+
+    let opened = false;
+    const openOnce = () => {
+      if (opened || hasSeenPromoInSession()) return;
+      const dialog = dialogRef.current;
+      if (dialog && !dialog.open) {
+        opened = true;
+        markPromoSeenInSession();
+        dialog.showModal();
+      }
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+
+    const onScroll = () => {
+      if (window.scrollY > 180) {
+        openOnce();
+      }
+    };
+
+    const timer = window.setTimeout(openOnce, 5500);
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [enabled, title]);
 
   if (!enabled || !title?.trim()) return null;
 
@@ -51,13 +93,27 @@ export function PromoPopup({
   const resolvedHref = ctaHref?.trim() || "/#konsultasi";
   const isExternal = resolvedHref.startsWith("https://");
 
+  const isOutsideDialog = (e: React.PointerEvent<HTMLDialogElement>) => {
+    const dialog = dialogRef.current;
+    if (!dialog) return false;
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby="promo-popup-title"
-      onCancel={dismiss}
-      onClick={(e) => {
-        if (e.target === dialogRef.current) dismiss();
+      {...({ closedby: "any" } as Record<string, string>)}
+      onClose={markPromoSeenInSession}
+      onPointerDown={(e) => {
+        if ("closedBy" in HTMLDialogElement.prototype) return;
+        pressedOutsideRef.current = isOutsideDialog(e);
+      }}
+      onPointerUp={(e) => {
+        if ("closedBy" in HTMLDialogElement.prototype) return;
+        if (pressedOutsideRef.current && isOutsideDialog(e)) dismiss();
+        pressedOutsideRef.current = false;
       }}
       className="m-auto w-[calc(100%-2rem)] max-w-[780px] overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-0 text-[#0B1220] shadow-[0_32px_90px_rgba(11,18,32,0.38)]"
     >
@@ -78,7 +134,7 @@ export function PromoPopup({
           <img
             src={photo}
             alt={title}
-            loading="eager"
+            loading="lazy"
             decoding="async"
             className="h-full w-full object-cover object-center"
           />
@@ -111,12 +167,12 @@ export function PromoPopup({
             </div>
           )}
 
-          <h2
+          <p
             id="promo-popup-title"
             className="mt-4 font-heading text-2xl font-bold leading-tight tracking-[-0.02em] text-[#0B1220] sm:text-[1.75rem]"
           >
             {title}
-          </h2>
+          </p>
 
           {description && (
             <p className="mt-3.5 whitespace-pre-line text-sm leading-relaxed text-[#5B6576]">

@@ -10,6 +10,7 @@ import { TelegramSecurityNotice } from "@/components/public/telegram-security-no
 import { TESTIMONIAL_TELEGRAM_LINKS } from "@/lib/testimonial-sources";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumb, pageSeo } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import {
   IconArrowRight,
   IconBrandTelegram,
@@ -48,6 +49,16 @@ export default async function TestimonialsPublicPage() {
       />
 
       <main id="main">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: `Testimoni & Bukti Servis — ${SITE_NAME}`,
+            url: `${SITE_URL}/testimonials`,
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            about: { "@id": `${SITE_URL}/#business` },
+          }}
+        />
         <JsonLd
           data={breadcrumb([
             { name: "Beranda", path: "/" },

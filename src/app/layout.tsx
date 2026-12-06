@@ -40,6 +40,7 @@ const OFFICIAL_SAME_AS = ["https://www.tiktok.com/@techfixsoftware.my.id"];
 export const metadata: Metadata = {
   // Prasyarat canonical, OG image, dan JSON-LD agar URL-nya absolut.
   metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
@@ -248,7 +249,7 @@ export default async function RootLayout({
           {
             "@type": "SiteNavigationElement",
             position: 1,
-            name: "Layanan",
+            name: "Layanan Kami",
             description:
               "Katalog jasa servis software Android: root Magisk/KernelSU, unbrick EDL 9008, fix bootloop, custom ROM, UBL, dan flash firmware.",
             url: `${SITE_URL}/services`,
@@ -256,7 +257,7 @@ export default async function RootLayout({
           {
             "@type": "SiteNavigationElement",
             position: 2,
-            name: "Kontak",
+            name: "Kontak Kami",
             description:
               "Hubungi TechFixSoftware via WhatsApp atau form konsultasi servis software Android remote se-Indonesia, jam 08.00–22.00 WIB.",
             url: `${SITE_URL}/kontak`,
@@ -264,18 +265,18 @@ export default async function RootLayout({
           {
             "@type": "SiteNavigationElement",
             position: 3,
-            name: "Cara Kerja",
+            name: "Diagnosa Cepat",
             description:
-              "Alur servis software Android remote via AnyDesk/USB dalam 4 tahap transparan: diagnosa WA, kesepakatan biaya, eksekusi, dan uji nyala.",
-            url: `${SITE_URL}/cara-kerja`,
+              "Cek gejala kerusakan software Android dalam 3 klik untuk estimasi tindakan dan risiko data sebelum konsultasi.",
+            url: `${SITE_URL}/diagnosa`,
           },
           {
             "@type": "SiteNavigationElement",
             position: 4,
-            name: "Tentang Kami",
+            name: "Cara Kerja",
             description:
-              "Profil TechFixSoftware dan teknisi Dimas Akbar: spesialis servis software Android remote se-Indonesia (Qualcomm, MediaTek, Samsung, Pixel).",
-            url: `${SITE_URL}/tentang`,
+              "Alur servis software Android remote via AnyDesk/USB dalam 4 tahap transparan: diagnosa WA, kesepakatan biaya, eksekusi, dan uji nyala.",
+            url: `${SITE_URL}/cara-kerja`,
           },
           {
             "@type": "SiteNavigationElement",
@@ -288,10 +289,26 @@ export default async function RootLayout({
           {
             "@type": "SiteNavigationElement",
             position: 6,
-            name: "Diagnosa Cepat",
+            name: "Tentang Kami",
             description:
-              "Cek gejala kerusakan software Android dalam 3 klik untuk estimasi tindakan dan risiko data sebelum konsultasi.",
-            url: `${SITE_URL}/diagnosa`,
+              "Profil TechFixSoftware dan teknisi Dimas Akbar: spesialis servis software Android remote se-Indonesia (Qualcomm, MediaTek, Samsung, Pixel).",
+            url: `${SITE_URL}/tentang`,
+          },
+          {
+            "@type": "SiteNavigationElement",
+            position: 7,
+            name: "Artikel",
+            description:
+              "Panduan teknis penanganan bootloop, unbrick EDL/BROM, root Magisk/KernelSU, dan flashing Android.",
+            url: `${SITE_URL}/articles`,
+          },
+          {
+            "@type": "SiteNavigationElement",
+            position: 8,
+            name: "Cek Status Servis",
+            description:
+              "Pantau perkembangan pengerjaan servis software Android Anda secara real-time.",
+            url: `${SITE_URL}/cek-servis`,
           },
         ],
       },

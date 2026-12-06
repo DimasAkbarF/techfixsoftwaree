@@ -685,7 +685,15 @@ export default async function Home() {
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/75">
                 Isi detail singkat di bawah — pesan otomatis terformat ke WhatsApp teknisi kami
-                untuk pengecekan awal gratis.
+                untuk pengecekan awal gratis, atau kunjungi halaman{" "}
+                <Link
+                  href="/kontak"
+                  prefetch={true}
+                  className="font-semibold text-[#2DD4BF] underline decoration-[#2DD4BF]/45 underline-offset-4 transition-colors hover:text-white"
+                >
+                  Kontak Kami
+                </Link>{" "}
+                untuk detail jam operasional &amp; kanal resmi.
               </p>
 
               <div className="mt-6 sm:mt-7">

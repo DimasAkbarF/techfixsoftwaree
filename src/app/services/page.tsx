@@ -9,12 +9,13 @@ import { ServiceCatalog } from "./service-catalog";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BRAND_PROFILES } from "@/lib/brands";
 import { breadcrumb, leadParagraph, pageSeo } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { IconArrowRight } from "@tabler/icons-react";
 
 export const revalidate = 300;
 
 export const metadata: Metadata = pageSeo({
-  title: "Layanan — TechFixSoftware",
+  title: `Layanan Kami — ${SITE_NAME}`,
   description:
     "Katalog jasa servis software Android: root Magisk/KernelSU, unbrick EDL 9008, fix bootloop, custom ROM, UBL, dan flash firmware.",
   path: "/services",
@@ -42,7 +43,7 @@ export default async function ServicesCatalogPage() {
         description="Solusi teknis penanganan bootloop, hardbrick EDL 9008, stuck logo, flashing firmware resmi, root Magisk/KernelSU, dan custom ROM. Biaya mulai Rp50.000, disepakati langsung via WhatsApp."
         breadcrumbs={[
           { label: "Beranda", href: "/" },
-          { label: "Katalog Layanan" },
+          { label: "Layanan Kami" },
         ]}
       >
         <div className="flex flex-wrap gap-3">
@@ -58,9 +59,19 @@ export default async function ServicesCatalogPage() {
 
       <main id="main">
         <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: `Layanan Kami — ${SITE_NAME}`,
+            url: `${SITE_URL}/services`,
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            about: { "@id": `${SITE_URL}/#business` },
+          }}
+        />
+        <JsonLd
           data={breadcrumb([
             { name: "Beranda", path: "/" },
-            { name: "Katalog Layanan", path: "/services" },
+            { name: "Layanan Kami", path: "/services" },
           ])}
         />
 

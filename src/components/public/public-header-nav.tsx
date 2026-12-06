@@ -11,9 +11,9 @@ import {
 import { BrandLogo } from "@/components/brand-logo";
 
 const NAV = [
-  { href: "/services", label: "Layanan", key: "katalog" },
+  { href: "/services", label: "Layanan Kami", key: "katalog" },
   { href: "/cara-kerja", label: "Cara Kerja", key: "cara-kerja" },
-  { href: "/diagnosa", label: "Diagnosa", key: "diagnosa" },
+  { href: "/diagnosa", label: "Diagnosa Cepat", key: "diagnosa" },
   { href: "/articles", label: "Artikel", key: "artikel" },
   { href: "/testimonials", label: "Testimoni", key: "testimoni" },
   { href: "/tentang", label: "Tentang Kami", key: "tentang" },
@@ -155,33 +155,39 @@ export function PublicHeaderNav({
                       />
                     </Link>
 
-                    {servicesOpen && (
-                      <div className="animate-dropdown-in absolute left-0 top-full pt-2">
-                        <div className="w-72 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl">
-                          {services.map((srv) => (
-                            <Link
-                              key={srv.slug}
-                              href={`/services/${srv.slug}`}
-                              onClick={() => setServicesOpen(false)}
-                              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0B1220] transition-colors hover:bg-[#F4F7F6] hover:text-[#0F766E]"
-                            >
-                              <span className="truncate">{srv.name}</span>
-                              <IconArrowRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
-                            </Link>
-                          ))}
-                          <div className="mt-1 border-t border-[#E2E8F0] pt-1">
-                            <Link
-                              href="/services"
-                              onClick={() => setServicesOpen(false)}
-                              className="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA]"
-                            >
-                              <span>Lihat semua layanan</span>
-                              <IconArrowRight className="h-3.5 w-3.5" />
-                            </Link>
-                          </div>
+                    <div
+                      inert={!servicesOpen || undefined}
+                      className={[
+                        "absolute left-0 top-full pt-2 transition-opacity duration-150",
+                        servicesOpen
+                          ? "animate-dropdown-in pointer-events-auto visible opacity-100"
+                          : "pointer-events-none invisible opacity-0",
+                      ].join(" ")}
+                    >
+                      <div className="w-72 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl">
+                        {services.map((srv) => (
+                          <Link
+                            key={srv.slug}
+                            href={`/services/${srv.slug}`}
+                            onClick={() => setServicesOpen(false)}
+                            className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0B1220] transition-colors hover:bg-[#F4F7F6] hover:text-[#0F766E]"
+                          >
+                            <span className="truncate">{srv.name}</span>
+                            <IconArrowRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+                          </Link>
+                        ))}
+                        <div className="mt-1 border-t border-[#E2E8F0] pt-1">
+                          <Link
+                            href="/services"
+                            onClick={() => setServicesOpen(false)}
+                            className="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#F0FDFA]"
+                          >
+                            <span>Lihat semua layanan</span>
+                            <IconArrowRight className="h-3.5 w-3.5" />
+                          </Link>
                         </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 );
               }
@@ -257,9 +263,9 @@ export function PublicHeaderNav({
 
       {/* Mobile Fullscreen Drawer (selalu ter-render di SSR DOM agar Googlebot Smartphone membaca navigasi utama) */}
       <div
-        role="dialog"
+        role={open ? "dialog" : undefined}
         aria-modal={open ? "true" : undefined}
-        aria-hidden={!open}
+        inert={!open || undefined}
         aria-label="Menu navigasi"
         className={[
           "mobile-nav-overlay fixed inset-0 z-50 flex-col overflow-y-auto px-5 pb-10 pt-5 lg:hidden",
@@ -281,7 +287,7 @@ export function PublicHeaderNav({
             </button>
           </div>
 
-          <nav className="mt-8 flex-1 space-y-1">
+          <nav aria-label="Navigasi mobile" className="mt-8 flex-1 space-y-1">
             <Link
               href="/"
               onClick={() => setOpen(false)}
@@ -299,44 +305,51 @@ export function PublicHeaderNav({
               if (item.key === "katalog" && services.length > 0) {
                 return (
                   <div key={item.key}>
-                    <button
-                      type="button"
-                      onClick={() => setMobileServicesOpen((v) => !v)}
-                      aria-expanded={mobileServicesOpen}
+                    <div
                       className={[
-                        "flex w-full items-center justify-between rounded-xl px-4 py-3.5 font-heading text-xl font-bold",
+                        "flex w-full items-center justify-between rounded-xl",
                         isActive ? "bg-white/10 text-[#2DD4BF]" : "text-white",
                       ].join(" ")}
                     >
-                      <span>{item.label}</span>
-                      <IconChevronDown
-                        className={[
-                          "h-5 w-5 transition-transform",
-                          mobileServicesOpen ? "rotate-180 text-[#2DD4BF]" : "opacity-70",
-                        ].join(" ")}
-                      />
-                    </button>
-                    {mobileServicesOpen && (
-                      <div className="ml-4 mt-1 space-y-1 border-l border-white/15 pl-4">
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        className="flex-1 px-4 py-3.5 font-heading text-xl font-bold"
+                      >
+                        {item.label}
+                      </Link>
+                      <button
+                        type="button"
+                        aria-label="Tampilkan daftar layanan"
+                        onClick={() => setMobileServicesOpen((v) => !v)}
+                        aria-expanded={mobileServicesOpen}
+                        className="inline-flex h-12 w-12 items-center justify-center rounded-xl"
+                      >
+                        <IconChevronDown
+                          className={[
+                            "h-5 w-5 transition-transform",
+                            mobileServicesOpen ? "rotate-180 text-[#2DD4BF]" : "opacity-70",
+                          ].join(" ")}
+                        />
+                      </button>
+                    </div>
+                    <div
+                      className={[
+                        "ml-4 mt-1 space-y-1 border-l border-white/15 pl-4",
+                        mobileServicesOpen ? "block" : "hidden",
+                      ].join(" ")}
+                    >
+                      {services.map((srv) => (
                         <Link
-                          href="/services"
+                          key={srv.slug}
+                          href={`/services/${srv.slug}`}
                           onClick={() => setOpen(false)}
-                          className="block py-2 text-sm font-semibold text-[#2DD4BF]"
+                          className="block py-2 text-sm text-white/80 hover:text-white"
                         >
-                          Semua Katalog Layanan
+                          {srv.name}
                         </Link>
-                        {services.map((srv) => (
-                          <Link
-                            key={srv.slug}
-                            href={`/services/${srv.slug}`}
-                            onClick={() => setOpen(false)}
-                            className="block py-2 text-sm text-white/80 hover:text-white"
-                          >
-                            {srv.name}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
+                      ))}
+                    </div>
                   </div>
                 );
               }
@@ -368,6 +381,18 @@ export function PublicHeaderNav({
               <span>Cek Status Servis</span>
               <IconArrowRight className="h-4 w-4 opacity-60" />
             </Link>
+
+            <Link
+              href="/kontak"
+              onClick={() => setOpen(false)}
+              className={[
+                "flex items-center justify-between rounded-xl px-4 py-3.5 font-heading text-xl font-bold",
+                active === "kontak" ? "bg-white/10 text-[#2DD4BF]" : "text-white",
+              ].join(" ")}
+            >
+              <span>Kontak Kami</span>
+              <IconArrowRight className="h-4 w-4 opacity-60" />
+            </Link>
           </nav>
 
           <div className="mt-8 border-t border-white/15 pt-6">
@@ -376,7 +401,7 @@ export function PublicHeaderNav({
               onClick={() => setOpen(false)}
               className="btn-pill-inverse w-full"
             >
-              <span>Kontak &amp; Konsultasi WA</span>
+              <span>Konsultasi via WhatsApp</span>
               <IconArrowRight className="h-4 w-4" />
             </Link>
           </div>
