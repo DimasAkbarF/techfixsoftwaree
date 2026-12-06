@@ -11,11 +11,19 @@ import {
   IconArrowRight,
   IconBrandAndroid,
   IconDeviceDesktop,
+  IconExternalLink,
   IconShieldCheck,
   IconUserCheck,
 } from "@tabler/icons-react";
 
 export const revalidate = 300;
+
+const CHIPSET_STACKS = [
+  { label: "Qualcomm", detail: "Fastboot · EDL 9008" },
+  { label: "MediaTek", detail: "BROM · Preloader" },
+  { label: "Samsung", detail: "Odin · Download Mode" },
+  { label: "Pixel & AOSP", detail: "KernelSU · Custom ROM" },
+] as const;
 
 export const metadata: Metadata = pageSeo({
   title: `Tentang Kami & Profil Teknisi — ${SITE_NAME}`,
@@ -51,8 +59,9 @@ export default function TentangPage() {
   const aboutLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    name: `Tentang ${SITE_NAME}`,
+    name: `Tentang Kami — ${SITE_NAME}`,
     url: `${SITE_URL}/tentang`,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: { "@id": `${SITE_URL}/#business` },
     author: { "@id": `${SITE_URL}/#author` },
   };
@@ -94,21 +103,46 @@ export default function TentangPage() {
             <h2 className="mt-2 font-heading text-3xl font-bold tracking-[-0.02em] text-[#0B1220] sm:text-4xl">
               {SITE_AUTHOR.name}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#0B1220]">{SITE_AUTHOR.bio}</p>
-            <p className="mt-3 text-sm leading-relaxed text-[#5B6576]">
-              Seluruh panduan teknis di situs ini ditulis dan ditinjau langsung berdasarkan kasus
-              penanganan software Android harian — meliputi perangkat Qualcomm Snapdragon (Fastboot,
-              EDL 9008), MediaTek (BROM/Preloader), Samsung (Odin), dan Google Tensor.
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-[#5B6576]">
+              <span className="rounded-full border border-[#99F6E4] bg-[#F0FDFA] px-3 py-1 font-semibold text-[#0F766E]">
+                Aktif Sejak 2025
+              </span>
+              <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1">
+                Remote Se-Indonesia &amp; COD Rangkasbitung
+              </span>
+            </div>
+            <p className="mt-4 text-base leading-relaxed text-[#0B1220]">
+              Setiap sesi perbaikan remote maupun panduan teknis di TechFixSoftware ditangani dan
+              ditinjau langsung oleh {SITE_AUTHOR.name} tanpa perantara — mulai dari diagnosa awal,
+              pencadangan partisi penting, hingga pengujian perangkat setelah proses flashing atau
+              root selesai.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+
+            <dl className="mt-5 grid grid-cols-2 gap-2.5">
+              {CHIPSET_STACKS.map((stack) => (
+                <div
+                  key={stack.label}
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5"
+                >
+                  <dt className="text-xs font-bold text-[#0B1220]">{stack.label}</dt>
+                  <dd className="mt-0.5 font-mono text-xs text-[#5B6576]">{stack.detail}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-7 flex flex-wrap items-center gap-4">
+              <Link href="/testimonials" prefetch={true} className="btn-pill-outline-teal">
+                <span>Lihat Bukti Servis</span>
+                <IconArrowRight className="h-4 w-4" />
+              </Link>
               <a
                 href="https://dimasakbar.xyz/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-pill-outline-teal"
+                className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-sm font-semibold text-[#0F766E] underline decoration-[#0F766E]/40 underline-offset-4 transition-colors hover:text-[#0B1220] hover:decoration-[#0B1220]"
               >
-                <span>Profil &amp; Portofolio Dimas Akbar</span>
-                <IconArrowRight className="h-4 w-4" />
+                <span>Portofolio dimasakbar.xyz</span>
+                <IconExternalLink className="h-4 w-4" />
               </a>
             </div>
           </div>
@@ -121,10 +155,10 @@ export default function TentangPage() {
               />
               <div className="offset-frame-front relative overflow-hidden rounded-2xl bg-[#0B1220] shadow-xl">
                 <Image
-                  src="/images/redesign/remote-session.jpg"
-                  alt="Standar kerja remote TechFixSoftware"
-                  width={960}
-                  height={720}
+                  src="/images/redesign/technician-workstation.jpg"
+                  alt="Meja kerja diagnostik dan flashing software Android TechFixSoftware"
+                  width={1200}
+                  height={900}
                   loading="lazy"
                   sizes="(max-width: 1024px) 100vw, 520px"
                   className="aspect-[4/3] w-full object-cover"
