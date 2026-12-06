@@ -11,12 +11,12 @@ import {
 import { BrandLogo } from "@/components/brand-logo";
 
 const NAV = [
-  { href: "/services", label: "Layanan Kami", key: "katalog" },
+  { href: "/services", label: "Layanan", key: "katalog" },
   { href: "/cara-kerja", label: "Cara Kerja", key: "cara-kerja" },
-  { href: "/diagnosa", label: "Diagnosa Cepat", key: "diagnosa" },
+  { href: "/diagnosa", label: "Diagnosa", key: "diagnosa" },
   { href: "/articles", label: "Artikel", key: "artikel" },
   { href: "/testimonials", label: "Testimoni", key: "testimoni" },
-  { href: "/tentang", label: "Tentang Kami", key: "tentang" },
+  { href: "/tentang", label: "Tentang", key: "tentang" },
 ] as const;
 
 export type PublicNavKey =
@@ -109,7 +109,7 @@ export function PublicHeaderNav({
             : "border-b border-[#E2E8F0]/90 bg-white/95 shadow-xs backdrop-blur-md",
         ].join(" ")}
       >
-        <div className="mx-auto flex h-20 max-w-[1200px] items-center justify-between gap-4 px-4 lg:h-[88px] lg:px-8">
+        <div className="mx-auto flex h-20 max-w-[1200px] items-center justify-between gap-3 px-4 lg:h-[88px] lg:px-6 xl:gap-4 xl:px-8">
           <Link
             href="/"
             aria-label="TechFixSoftware Beranda"
@@ -136,7 +136,7 @@ export function PublicHeaderNav({
                       prefetch={true}
                       aria-expanded={servicesOpen}
                       className={[
-                        "inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-[15px] font-medium transition-colors",
+                        "inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-sm font-medium transition-colors xl:px-3.5 xl:text-[15px]",
                         lightInk
                           ? isActive
                             ? "font-semibold text-[#2DD4BF]"
@@ -198,7 +198,7 @@ export function PublicHeaderNav({
                   href={item.href}
                   prefetch={true}
                   className={[
-                    "inline-flex h-10 items-center rounded-full px-3.5 text-[15px] font-medium transition-colors",
+                    "inline-flex h-10 items-center whitespace-nowrap rounded-full px-2.5 text-sm font-medium transition-colors xl:px-3.5 xl:text-[15px]",
                     lightInk
                       ? isActive
                         ? "font-semibold text-[#2DD4BF]"
@@ -215,12 +215,12 @@ export function PublicHeaderNav({
           </nav>
 
           {/* Right Actions */}
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden shrink-0 items-center gap-2 lg:flex xl:gap-3">
             <Link
               href="/cek-servis"
               prefetch={true}
               className={[
-                "inline-flex h-10 items-center rounded-full px-3.5 text-sm font-semibold transition-colors",
+                "inline-flex h-10 items-center whitespace-nowrap rounded-full px-2.5 text-sm font-semibold transition-colors xl:px-3.5",
                 lightInk
                   ? active === "cek-servis"
                     ? "text-[#2DD4BF]"
@@ -235,10 +235,10 @@ export function PublicHeaderNav({
             <Link
               href="/kontak"
               prefetch={true}
-              className="btn-pill-primary !min-h-[44px] !px-5 !text-sm"
+              className="btn-pill-primary shrink-0 whitespace-nowrap !min-h-[44px] !px-5 !text-sm"
             >
               <span>Konsultasi WA</span>
-              <IconArrowRight className="h-4 w-4" />
+              <IconArrowRight className="h-4 w-4 shrink-0" />
             </Link>
           </div>
 

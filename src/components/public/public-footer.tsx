@@ -7,18 +7,18 @@ import { TelegramSecurityNotice } from "@/components/public/telegram-security-no
 import { getPublicSiteSetting } from "@/lib/public-data";
 
 const PRIMARY_LINKS = [
-  { href: "/services", label: "Layanan Kami" },
-  { href: "/kontak", label: "Kontak Kami" },
-  { href: "/diagnosa", label: "Diagnosa Cepat" },
+  { href: "/", label: "Beranda" },
+  { href: "/services", label: "Layanan" },
   { href: "/cara-kerja", label: "Cara Kerja" },
-  { href: "/testimonials", label: "Testimoni" },
-  { href: "/tentang", label: "Tentang Kami" },
+  { href: "/diagnosa", label: "Diagnosa" },
   { href: "/articles", label: "Artikel" },
-  { href: "/cek-servis", label: "Cek Status Servis" },
+  { href: "/testimonials", label: "Testimoni" },
+  { href: "/kontak", label: "Kontak" },
 ];
 
 const SECONDARY_LINKS = [
-  { href: "/", label: "Beranda" },
+  { href: "/cek-servis", label: "Cek Status Servis" },
+  { href: "/tentang", label: "Tentang Kami" },
   { href: "/privasi", label: "Kebijakan Privasi" },
   { href: "/ketentuan", label: "Syarat & Ketentuan" },
 ];
