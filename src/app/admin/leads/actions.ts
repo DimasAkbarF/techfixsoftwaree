@@ -197,7 +197,12 @@ export async function updateLeadStatusAndNote(
   if (newStatus && newStatus !== existingLead.status) {
     updateData.status = newStatus;
 
-    if (newStatus === LeadStatus.CONTACTED && !existingLead.contactedAt) {
+    if (
+      (newStatus === LeadStatus.CONTACTED ||
+        newStatus === LeadStatus.ANALYSING ||
+        newStatus === LeadStatus.NEGOTIATING) &&
+      !existingLead.contactedAt
+    ) {
       updateData.contactedAt = new Date();
     }
 

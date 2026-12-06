@@ -93,7 +93,16 @@ export async function syncChatSessionToLead(input: SyncChatToLeadInput): Promise
       const recentActive = await prisma.lead.findFirst({
         where: {
           phone: cleanPhone,
-          status: { in: [LeadStatus.INQUIRY, LeadStatus.NEW, LeadStatus.CONTACTED, LeadStatus.SCHEDULED] },
+          status: {
+            in: [
+              LeadStatus.INQUIRY,
+              LeadStatus.NEW,
+              LeadStatus.CONTACTED,
+              LeadStatus.ANALYSING,
+              LeadStatus.NEGOTIATING,
+              LeadStatus.SCHEDULED,
+            ],
+          },
           createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
           chatSessionId: null,
         },

@@ -8,6 +8,10 @@ interface DashboardSectionCardsProps {
   revenuePrev30d: number;
   avgTicketSize: number;
   pipelineValue: number;
+  negotiatingValue: number;
+  scheduledValue: number;
+  negotiatingCount: number;
+  analysingCount: number;
   scheduledCount: number;
   totalLeads30d: number;
   inquiries30d: number;
@@ -53,6 +57,10 @@ export function DashboardSectionCards({
   revenuePrev30d,
   avgTicketSize,
   pipelineValue,
+  negotiatingValue,
+  scheduledValue,
+  negotiatingCount,
+  analysingCount,
   scheduledCount,
   totalLeads30d,
   inquiries30d,
@@ -112,15 +120,15 @@ export function DashboardSectionCards({
         </div>
       </Link>
 
-      {/* Card 2: Pipeline Terjadwal */}
+      {/* Card 2: Pipeline Aktif (Negosiasi + Dijadwalkan) */}
       <Link
         href="/admin/leads"
         className="admin-kpi-card group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0F766E]/45 hover:shadow-md"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-slate-500">Pipeline Terjadwal</span>
+          <span className="text-xs font-medium text-slate-500">Pipeline Aktif</span>
           <span className="inline-flex items-center whitespace-nowrap rounded-full border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0b1220]">
-            {scheduledCount} antrean
+            {scheduledCount + negotiatingCount} deal aktif
           </span>
         </div>
 
@@ -130,10 +138,13 @@ export function DashboardSectionCards({
 
         <div className="mt-4 space-y-0.5 text-xs">
           <p className="truncate font-medium text-[#0b1220]">
-            {scheduledCount > 0 ? "Siap eksekusi remote AnyDesk" : "Belum ada jadwal aktif"}
+            {scheduledCount} jadwal ({formatRupiah(scheduledValue)}) · {negotiatingCount} nego (
+            {formatRupiah(negotiatingValue)})
           </p>
           <p className="truncate text-[11px] text-slate-500">
-            Total nominal deal berstatus SCHEDULED
+            {analysingCount > 0
+              ? `+ ${analysingCount} perangkat sedang proses analisa`
+              : "Total estimasi deal Negosiasi & Dijadwalkan"}
           </p>
         </div>
       </Link>

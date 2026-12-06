@@ -50,10 +50,12 @@ export interface AdminDashboardLeadItem {
   landingPage: string | null;
   serviceMode: string;
   paymentStatus: string;
+  paidAmount: number | null;
   agreedPrice: number | null;
   adminNote: string | null;
   nextFollowUpAt: Date | string | null;
   createdAt: Date | string;
+  updatedAt: Date | string;
 }
 
 export interface AdminDashboardSummary {
@@ -67,19 +69,32 @@ export interface AdminDashboardSummary {
   articlesMissingMetaCount: number;
   testimonialsCount: number;
   dueLeadsCount: number;
+  coldLeadsCount: number;
+  unpaidSummary: {
+    count: number;
+    totalRemaining: number;
+  };
   whatsappConfigured: boolean;
   revenue30d: number;
   revenuePrev30d: number;
   pipelineValue: number;
+  negotiatingValue: number;
+  scheduledValue: number;
+  negotiatingCount: number;
+  analysingCount: number;
   scheduledCount: number;
   avgTicketSize: number;
   openChatsCount: number;
   unreadChatsCount: number;
+  stageCounts: Record<LeadStatus, number>;
+  stageValues: Record<LeadStatus, number>;
   funnel30d: {
     total: number;
     inquiryCount: number;
     newCount: number;
     contactedCount: number;
+    analysingCount: number;
+    negotiatingCount: number;
     scheduledCount: number;
     doneCount: number;
     cancelledCount: number;
@@ -126,7 +141,7 @@ const fetchAdminShellMetaCached = unstable_cache(
       >`
         SELECT
           (SELECT count(*)::int FROM "Lead"
-            WHERE status IN ('NEW', 'CONTACTED')
+            WHERE status IN ('NEW', 'CONTACTED', 'ANALYSING', 'NEGOTIATING')
                OR (status = 'SCHEDULED' AND "nextFollowUpAt" <= NOW())) AS due_leads,
           (SELECT count(*)::int FROM "Lead" WHERE status = 'INQUIRY') AS inquiries_count,
           (SELECT count(*)::int FROM "Lead"
@@ -184,16 +199,38 @@ const fetchAdminDashboardCached = unstable_cache(
             missing_meta_articles: number;
             testimonials: number;
             due_leads: number;
+            cold_leads: number;
+            unpaid_count: number;
+            unpaid_remaining: number;
             revenue_30d: number;
             revenue_prev_30d: number;
             done_30d_completed: number;
-            pipeline_value: number;
+            negotiating_value: number;
+            scheduled_value: number;
             scheduled_count: number;
             open_chats: number;
             unread_chats: number;
+            s_inquiry: number;
+            s_new: number;
+            s_contacted: number;
+            s_analysing: number;
+            s_negotiating: number;
+            s_scheduled: number;
+            s_done: number;
+            s_cancelled: number;
+            v_inquiry: number;
+            v_new: number;
+            v_contacted: number;
+            v_analysing: number;
+            v_negotiating: number;
+            v_scheduled: number;
+            v_done: number;
+            v_cancelled: number;
             f30_total_confirmed: number;
             f30_new: number;
             f30_contacted: number;
+            f30_analysing: number;
+            f30_negotiating: number;
             f30_scheduled: number;
             f30_done: number;
             f30_cancelled: number;
@@ -215,8 +252,19 @@ const fetchAdminDashboardCached = unstable_cache(
                 AND (COALESCE(TRIM("metaTitle"), '') = '' OR COALESCE(TRIM("metaDescription"), '') = '')) AS missing_meta_articles,
             (SELECT count(*)::int FROM "Testimonial") AS testimonials,
             (SELECT count(*)::int FROM "Lead"
-              WHERE status IN ('NEW', 'CONTACTED')
+              WHERE status IN ('NEW', 'CONTACTED', 'ANALYSING', 'NEGOTIATING')
                  OR (status = 'SCHEDULED' AND "nextFollowUpAt" <= NOW())) AS due_leads,
+            (SELECT count(*)::int FROM "Lead"
+              WHERE status IN ('ANALYSING', 'NEGOTIATING')
+                AND "updatedAt" <= NOW() - INTERVAL '24 hours') AS cold_leads,
+            (SELECT count(*)::int FROM "Lead"
+              WHERE status IN ('SCHEDULED', 'DONE')
+                AND COALESCE("agreedPrice", 0) > 0
+                AND "paymentStatus" IN ('UNPAID', 'DP')) AS unpaid_count,
+            (SELECT COALESCE(SUM(GREATEST(0, COALESCE("agreedPrice", 0) - COALESCE("paidAmount", 0))), 0)::int FROM "Lead"
+              WHERE status IN ('SCHEDULED', 'DONE')
+                AND COALESCE("agreedPrice", 0) > 0
+                AND "paymentStatus" IN ('UNPAID', 'DP')) AS unpaid_remaining,
             (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead"
               WHERE status = 'DONE'
                 AND COALESCE("completedAt", "updatedAt") >= NOW() - INTERVAL '30 days') AS revenue_30d,
@@ -228,22 +276,42 @@ const fetchAdminDashboardCached = unstable_cache(
               WHERE status = 'DONE'
                 AND COALESCE("completedAt", "updatedAt") >= NOW() - INTERVAL '30 days') AS done_30d_completed,
             (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead"
-              WHERE status = 'SCHEDULED') AS pipeline_value,
+              WHERE status = 'NEGOTIATING') AS negotiating_value,
+            (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead"
+              WHERE status = 'SCHEDULED') AS scheduled_value,
             (SELECT count(*)::int FROM "Lead" WHERE status = 'SCHEDULED') AS scheduled_count,
             (SELECT count(*)::int FROM "ChatSession" WHERE status = 'OPEN') AS open_chats,
             (SELECT COALESCE(SUM("unreadByAdmin"), 0)::int FROM "ChatSession" WHERE status = 'OPEN') AS unread_chats,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'INQUIRY') AS s_inquiry,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'NEW') AS s_new,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'CONTACTED') AS s_contacted,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'ANALYSING') AS s_analysing,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'NEGOTIATING') AS s_negotiating,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'SCHEDULED') AS s_scheduled,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'DONE') AS s_done,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'CANCELLED') AS s_cancelled,
+            (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead" WHERE status = 'INQUIRY') AS v_inquiry,
+            (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead" WHERE status = 'NEW') AS v_new,
+            (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead" WHERE status = 'CONTACTED') AS v_contacted,
+            (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead" WHERE status = 'ANALYSING') AS v_analysing,
+            (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead" WHERE status = 'NEGOTIATING') AS v_negotiating,
+            (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead" WHERE status = 'SCHEDULED') AS v_scheduled,
+            (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead" WHERE status = 'DONE') AS v_done,
+            (SELECT COALESCE(SUM("agreedPrice"), 0)::int FROM "Lead" WHERE status = 'CANCELLED') AS v_cancelled,
             (SELECT count(*)::int FROM "Lead"
               WHERE status <> 'INQUIRY'
                 AND "createdAt" >= NOW() - INTERVAL '30 days') AS f30_total_confirmed,
             (SELECT count(*)::int FROM "Lead" WHERE status = 'NEW' AND "createdAt" >= NOW() - INTERVAL '30 days') AS f30_new,
             (SELECT count(*)::int FROM "Lead" WHERE status = 'CONTACTED' AND "createdAt" >= NOW() - INTERVAL '30 days') AS f30_contacted,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'ANALYSING' AND "createdAt" >= NOW() - INTERVAL '30 days') AS f30_analysing,
+            (SELECT count(*)::int FROM "Lead" WHERE status = 'NEGOTIATING' AND "createdAt" >= NOW() - INTERVAL '30 days') AS f30_negotiating,
             (SELECT count(*)::int FROM "Lead" WHERE status = 'SCHEDULED' AND "createdAt" >= NOW() - INTERVAL '30 days') AS f30_scheduled,
             (SELECT count(*)::int FROM "Lead" WHERE status = 'DONE' AND "createdAt" >= NOW() - INTERVAL '30 days') AS f30_done,
             (SELECT count(*)::int FROM "Lead" WHERE status = 'CANCELLED' AND "createdAt" >= NOW() - INTERVAL '30 days') AS f30_cancelled
         `,
         prisma.lead.findMany({
           orderBy: { createdAt: "desc" },
-          take: 30,
+          take: 50,
           select: {
             id: true,
             name: true,
@@ -256,10 +324,12 @@ const fetchAdminDashboardCached = unstable_cache(
             landingPage: true,
             serviceMode: true,
             paymentStatus: true,
+            paidAmount: true,
             agreedPrice: true,
             adminNote: true,
             nextFollowUpAt: true,
             createdAt: true,
+            updatedAt: true,
             service: { select: { name: true } },
           },
         }),
@@ -346,6 +416,8 @@ const fetchAdminDashboardCached = unstable_cache(
     const f30Done = Number(row?.f30_done) || 0;
     const done30dCompleted = Number(row?.done_30d_completed) || 0;
     const revenue30d = Number(row?.revenue_30d) || 0;
+    const negotiatingValue = Number(row?.negotiating_value) || 0;
+    const scheduledValue = Number(row?.scheduled_value) || 0;
     const closingRate = f30Confirmed > 0 ? Math.round((f30Done / f30Confirmed) * 100) : 0;
     const avgTicketSize = done30dCompleted > 0 ? Math.round(revenue30d / done30dCompleted) : 0;
 
@@ -360,19 +432,50 @@ const fetchAdminDashboardCached = unstable_cache(
       articlesMissingMetaCount: Number(row?.missing_meta_articles) || 0,
       testimonialsCount: Number(row?.testimonials) || 0,
       dueLeadsCount: Number(row?.due_leads) || 0,
+      coldLeadsCount: Number(row?.cold_leads) || 0,
+      unpaidSummary: {
+        count: Number(row?.unpaid_count) || 0,
+        totalRemaining: Number(row?.unpaid_remaining) || 0,
+      },
       whatsappConfigured: Boolean(setting?.whatsappNumber?.trim()),
       revenue30d,
       revenuePrev30d: Number(row?.revenue_prev_30d) || 0,
-      pipelineValue: Number(row?.pipeline_value) || 0,
+      pipelineValue: negotiatingValue + scheduledValue,
+      negotiatingValue,
+      scheduledValue,
+      negotiatingCount: Number(row?.s_negotiating) || 0,
+      analysingCount: Number(row?.s_analysing) || 0,
       scheduledCount: Number(row?.scheduled_count) || 0,
       avgTicketSize,
       openChatsCount: Number(row?.open_chats) || 0,
       unreadChatsCount: Number(row?.unread_chats) || 0,
+      stageCounts: {
+        INQUIRY: Number(row?.s_inquiry) || 0,
+        NEW: Number(row?.s_new) || 0,
+        CONTACTED: Number(row?.s_contacted) || 0,
+        ANALYSING: Number(row?.s_analysing) || 0,
+        NEGOTIATING: Number(row?.s_negotiating) || 0,
+        SCHEDULED: Number(row?.s_scheduled) || 0,
+        DONE: Number(row?.s_done) || 0,
+        CANCELLED: Number(row?.s_cancelled) || 0,
+      },
+      stageValues: {
+        INQUIRY: Number(row?.v_inquiry) || 0,
+        NEW: Number(row?.v_new) || 0,
+        CONTACTED: Number(row?.v_contacted) || 0,
+        ANALYSING: Number(row?.v_analysing) || 0,
+        NEGOTIATING: Number(row?.v_negotiating) || 0,
+        SCHEDULED: Number(row?.v_scheduled) || 0,
+        DONE: Number(row?.v_done) || 0,
+        CANCELLED: Number(row?.v_cancelled) || 0,
+      },
       funnel30d: {
         total: f30Confirmed,
         inquiryCount: Number(row?.inquiries_30d) || 0,
         newCount: Number(row?.f30_new) || 0,
         contactedCount: Number(row?.f30_contacted) || 0,
+        analysingCount: Number(row?.f30_analysing) || 0,
+        negotiatingCount: Number(row?.f30_negotiating) || 0,
         scheduledCount: Number(row?.f30_scheduled) || 0,
         doneCount: f30Done,
         cancelledCount: Number(row?.f30_cancelled) || 0,
@@ -405,14 +508,16 @@ const fetchAdminDashboardCached = unstable_cache(
         landingPage: l.landingPage,
         serviceMode: l.serviceMode,
         paymentStatus: l.paymentStatus,
+        paidAmount: l.paidAmount,
         agreedPrice: l.agreedPrice,
         adminNote: l.adminNote,
         nextFollowUpAt: l.nextFollowUpAt,
         createdAt: l.createdAt,
+        updatedAt: l.updatedAt,
       })),
     };
   },
-  ["admin-dashboard-summary-v4"],
+  ["admin-dashboard-summary-v5"],
   {
     revalidate: 30,
     tags: [
@@ -549,6 +654,8 @@ const fetchAdminLeadMetricsCached = unstable_cache(
         c_inquiry: number;
         c_new: number;
         c_contacted: number;
+        c_analysing: number;
+        c_negotiating: number;
         c_scheduled: number;
         c_done: number;
         c_cancelled: number;
@@ -564,6 +671,8 @@ const fetchAdminLeadMetricsCached = unstable_cache(
         count(*) FILTER (WHERE status = 'INQUIRY')::int AS c_inquiry,
         count(*) FILTER (WHERE status = 'NEW')::int AS c_new,
         count(*) FILTER (WHERE status = 'CONTACTED')::int AS c_contacted,
+        count(*) FILTER (WHERE status = 'ANALYSING')::int AS c_analysing,
+        count(*) FILTER (WHERE status = 'NEGOTIATING')::int AS c_negotiating,
         count(*) FILTER (WHERE status = 'SCHEDULED')::int AS c_scheduled,
         count(*) FILTER (WHERE status = 'DONE')::int AS c_done,
         count(*) FILTER (WHERE status = 'CANCELLED')::int AS c_cancelled,
@@ -584,7 +693,7 @@ const fetchAdminLeadMetricsCached = unstable_cache(
               = DATE_TRUNC('month', NOW() AT TIME ZONE 'Asia/Jakarta')
         ), 0)::int AS monthly_revenue_done,
         COALESCE(SUM("agreedPrice") FILTER (WHERE status = 'DONE'), 0)::int AS total_revenue_done,
-        COALESCE(SUM("agreedPrice") FILTER (WHERE status = 'SCHEDULED'), 0)::int AS scheduled_pipeline
+        COALESCE(SUM("agreedPrice") FILTER (WHERE status IN ('NEGOTIATING', 'SCHEDULED')), 0)::int AS scheduled_pipeline
       FROM "Lead"
     `;
 
@@ -593,11 +702,13 @@ const fetchAdminLeadMetricsCached = unstable_cache(
     const cInquiry = Number(r?.c_inquiry) || 0;
     const cNew = Number(r?.c_new) || 0;
     const cContacted = Number(r?.c_contacted) || 0;
+    const cAnalysing = Number(r?.c_analysing) || 0;
+    const cNegotiating = Number(r?.c_negotiating) || 0;
     const cScheduled = Number(r?.c_scheduled) || 0;
     const cDone = Number(r?.c_done) || 0;
     const cCancelled = Number(r?.c_cancelled) || 0;
     const confirmedTotal = Math.max(0, total - cInquiry);
-    const activeCount = cNew + cContacted + cScheduled;
+    const activeCount = cNew + cContacted + cAnalysing + cNegotiating + cScheduled;
     const conversionRate =
       confirmedTotal > 0 ? Math.round((cDone / confirmedTotal) * 100) : 0;
 
@@ -618,13 +729,15 @@ const fetchAdminLeadMetricsCached = unstable_cache(
         INQUIRY: cInquiry,
         NEW: cNew,
         CONTACTED: cContacted,
+        ANALYSING: cAnalysing,
+        NEGOTIATING: cNegotiating,
         SCHEDULED: cScheduled,
         DONE: cDone,
         CANCELLED: cCancelled,
       },
     };
   },
-  ["admin-leads-metrics-v2"],
+  ["admin-leads-metrics-v3"],
   { revalidate: 30, tags: [ADMIN_CACHE_TAGS.leads, ADMIN_CACHE_TAGS.dashboard] }
 );
 
@@ -736,9 +849,15 @@ const fetchAdminSiteSettingCached = unstable_cache(
         popupCtaLabel: true,
         popupCtaHref: true,
         popupFootnote: true,
+        chatCallEnabled: true,
+        chatCallDelaySec: true,
+        chatCallRepeatSec: true,
+        chatWaFallbackSec: true,
+        callMeBotUsername: true,
+        ntfyTopic: true,
       },
     }),
-  ["admin-site-setting"],
+  ["admin-site-setting-v3"],
   { revalidate: 60, tags: [ADMIN_CACHE_TAGS.settings] }
 );
 
@@ -777,19 +896,47 @@ export const getCachedAdminDashboard = cache(async (): Promise<AdminDashboardSum
       articlesMissingMetaCount: 0,
       testimonialsCount: 0,
       dueLeadsCount: 0,
+      coldLeadsCount: 0,
+      unpaidSummary: { count: 0, totalRemaining: 0 },
       whatsappConfigured: false,
       revenue30d: 0,
       revenuePrev30d: 0,
       pipelineValue: 0,
+      negotiatingValue: 0,
+      scheduledValue: 0,
+      negotiatingCount: 0,
+      analysingCount: 0,
       scheduledCount: 0,
       avgTicketSize: 0,
       openChatsCount: 0,
       unreadChatsCount: 0,
+      stageCounts: {
+        INQUIRY: 0,
+        NEW: 0,
+        CONTACTED: 0,
+        ANALYSING: 0,
+        NEGOTIATING: 0,
+        SCHEDULED: 0,
+        DONE: 0,
+        CANCELLED: 0,
+      },
+      stageValues: {
+        INQUIRY: 0,
+        NEW: 0,
+        CONTACTED: 0,
+        ANALYSING: 0,
+        NEGOTIATING: 0,
+        SCHEDULED: 0,
+        DONE: 0,
+        CANCELLED: 0,
+      },
       funnel30d: {
         total: 0,
         inquiryCount: 0,
         newCount: 0,
         contactedCount: 0,
+        analysingCount: 0,
+        negotiatingCount: 0,
         scheduledCount: 0,
         doneCount: 0,
         cancelledCount: 0,
@@ -863,6 +1010,12 @@ const DEFAULT_ADMIN_SITE_SETTING = {
   popupCtaLabel: null,
   popupCtaHref: null,
   popupFootnote: null,
+  chatCallEnabled: true,
+  chatCallDelaySec: 60,
+  chatCallRepeatSec: 30,
+  chatWaFallbackSec: 180,
+  callMeBotUsername: null,
+  ntfyTopic: null,
 };
 
 export const getCachedAdminSiteSetting = cache(async () => {

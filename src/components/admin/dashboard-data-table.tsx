@@ -15,9 +15,21 @@ import {
   IconAlertCircle,
 } from "@tabler/icons-react";
 import type { AdminDashboardLeadItem } from "@/lib/admin-data";
-import { formatRupiah, isValidWhatsappNumber, normalizePhone } from "@/lib/phone";
+import { formatRupiah } from "@/lib/phone";
 import { LEAD_SOURCE_META, type LeadSourceValue } from "@/lib/service-receipt";
+import {
+  buildStatusAwareWaUrl,
+  getLeadStatusMeta,
+  getRemainingBalance,
+  isColdLead,
+  isUnpaidOrder,
+  LEAD_STATUS_META,
+  LEAD_STATUS_ORDER,
+  QUICK_PRICE_PRESETS,
+  type LeadStatusKey,
+} from "@/lib/lead-status";
 import { SITE_URL } from "@/lib/site";
+import type { DashboardStageFilter } from "./dashboard-workspace";
 
 type TabId = "all" | "due" | "chats" | "services";
 
@@ -56,51 +68,8 @@ interface DashboardDataTableProps {
   unreadChatsCount: number;
   topServices: TopServiceItem[];
   catalogHealth: CatalogHealth;
-}
-
-const STATUS_STYLES: Record<string, { badge: string; dot: string; label: string }> = {
-  INQUIRY: {
-    badge: "border-cyan-200 bg-cyan-50 text-cyan-800",
-    dot: "bg-cyan-500",
-    label: "TANYA / KLIK",
-  },
-  NEW: {
-    badge: "border-sky-200 bg-sky-50 text-sky-800",
-    dot: "bg-sky-500",
-    label: "NEW",
-  },
-  CONTACTED: {
-    badge: "border-amber-200 bg-amber-50 text-amber-800",
-    dot: "bg-amber-500",
-    label: "CONTACTED",
-  },
-  SCHEDULED: {
-    badge: "border-teal-200 bg-teal-50 text-teal-800",
-    dot: "bg-teal-600",
-    label: "SCHEDULED",
-  },
-  DONE: {
-    badge: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    dot: "bg-emerald-600",
-    label: "DONE",
-  },
-  CANCELLED: {
-    badge: "border-slate-200 bg-slate-100 text-slate-600",
-    dot: "bg-slate-400",
-    label: "CANCELLED",
-  },
-};
-
-function StatusPill({ status }: { status: string }) {
-  const st = STATUS_STYLES[status] ?? STATUS_STYLES.CANCELLED;
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${st.badge}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
-      {st.label}
-    </span>
-  );
+  stageFilter?: DashboardStageFilter;
+  onStageFilterChange?: (filter: DashboardStageFilter) => void;
 }
 
 function formatShortDate(date: Date | string) {
@@ -121,6 +90,8 @@ export function DashboardDataTable({
   unreadChatsCount,
   topServices,
   catalogHealth,
+  stageFilter = "ALL",
+  onStageFilterChange,
 }: DashboardDataTableProps) {
   const router = useRouter();
 
@@ -128,11 +99,17 @@ export function DashboardDataTable({
   const [search, setSearch] = React.useState("");
   const [page, setPage] = React.useState(1);
   const [copiedLink, setCopiedLink] = React.useState(false);
+  const [inlineUpdatingId, setInlineUpdatingId] = React.useState<string | null>(null);
+  const [optimisticStatuses, setOptimisticStatuses] = React.useState<Record<string, string>>({});
 
   // Quick Update Drawer / Dialog state (PATCH /api/v1/admin/leads/[id])
   const [editingLead, setEditingLead] = React.useState<AdminDashboardLeadItem | null>(null);
   const [editStatus, setEditStatus] = React.useState("NEW");
+  const [editDeviceType, setEditDeviceType] = React.useState("");
   const [editPrice, setEditPrice] = React.useState("");
+  const [editPaymentStatus, setEditPaymentStatus] = React.useState<"UNPAID" | "DP" | "PAID">("UNPAID");
+  const [editPaidAmount, setEditPaidAmount] = React.useState("");
+  const [editFollowUp, setEditFollowUp] = React.useState("");
   const [editNote, setEditNote] = React.useState("");
   const [savingEdit, setSavingEdit] = React.useState(false);
   const [editError, setEditError] = React.useState<string | null>(null);
@@ -140,7 +117,39 @@ export function DashboardDataTable({
 
   React.useEffect(() => {
     setPage(1);
-  }, [tab, search]);
+    if (stageFilter !== "ALL") {
+      setTab("all");
+    }
+  }, [tab, search, stageFilter]);
+
+  const handleInlineStatusChange = async (leadId: string, nextStatus: LeadStatusKey) => {
+    setInlineUpdatingId(leadId);
+    setOptimisticStatuses((prev) => ({ ...prev, [leadId]: nextStatus }));
+    try {
+      const res = await fetch(`/api/v1/admin/leads/${leadId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      if (!res.ok) {
+        setOptimisticStatuses((prev) => {
+          const copy = { ...prev };
+          delete copy[leadId];
+          return copy;
+        });
+      } else {
+        router.refresh();
+      }
+    } catch {
+      setOptimisticStatuses((prev) => {
+        const copy = { ...prev };
+        delete copy[leadId];
+        return copy;
+      });
+    } finally {
+      setInlineUpdatingId(null);
+    }
+  };
 
   React.useEffect(() => {
     const dialog = editDialogRef.current;
@@ -181,8 +190,24 @@ export function DashboardDataTable({
 
   const openEdit = (lead: AdminDashboardLeadItem) => {
     setEditingLead(lead);
-    setEditStatus(lead.status);
+    setEditStatus(optimisticStatuses[lead.id] ?? lead.status);
+    setEditDeviceType(lead.deviceType || "");
     setEditPrice(lead.agreedPrice ? String(lead.agreedPrice) : "");
+    setEditPaymentStatus((lead.paymentStatus as "UNPAID" | "DP" | "PAID") || "UNPAID");
+    setEditPaidAmount(lead.paidAmount ? String(lead.paidAmount) : "");
+    if (lead.nextFollowUpAt) {
+      const d = new Date(lead.nextFollowUpAt);
+      if (!Number.isNaN(d.getTime())) {
+        const local = new Date(d.getTime() - d.getTimezoneOffset() * 60_000)
+          .toISOString()
+          .slice(0, 16);
+        setEditFollowUp(local);
+      } else {
+        setEditFollowUp("");
+      }
+    } else {
+      setEditFollowUp("");
+    }
     setEditNote(lead.adminNote || "");
     setEditError(null);
   };
@@ -195,12 +220,21 @@ export function DashboardDataTable({
 
     try {
       const parsedPrice = editPrice.trim() ? parseInt(editPrice.replace(/\D/g, ""), 10) : null;
+      const parsedPaid = editPaidAmount.trim()
+        ? parseInt(editPaidAmount.replace(/\D/g, ""), 10)
+        : null;
+      const followUpIso = editFollowUp.trim() ? new Date(editFollowUp).toISOString() : null;
+
       const res = await fetch(`/api/v1/admin/leads/${editingLead.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           status: editStatus,
+          deviceType: editDeviceType.trim() || undefined,
           agreedPrice: Number.isFinite(parsedPrice) ? parsedPrice : null,
+          paymentStatus: editPaymentStatus,
+          paidAmount: Number.isFinite(parsedPaid) ? parsedPaid : null,
+          nextFollowUpAt: followUpIso,
           adminNote: editNote.trim() || null,
         }),
       });
@@ -216,6 +250,7 @@ export function DashboardDataTable({
         return;
       }
 
+      setOptimisticStatuses((prev) => ({ ...prev, [editingLead.id]: editStatus }));
       setSavingEdit(false);
       setEditingLead(null);
       router.refresh();
@@ -237,24 +272,39 @@ export function DashboardDataTable({
 
   const filteredLeads = React.useMemo(() => {
     const q = search.trim().toLowerCase();
-    const base =
-      tab === "due"
-        ? leads.filter(
-            (l) =>
-              l.status === "NEW" ||
-              l.status === "CONTACTED" ||
-              (l.status === "SCHEDULED" &&
-                Boolean(l.nextFollowUpAt) &&
-                new Date(l.nextFollowUpAt!).getTime() <= Date.now())
-          )
-        : leads;
+    let base = leads;
+
+    if (tab === "due") {
+      base = base.filter((l) => {
+        const st = optimisticStatuses[l.id] ?? l.status;
+        return (
+          st === "NEW" ||
+          st === "CONTACTED" ||
+          st === "ANALYSING" ||
+          st === "NEGOTIATING" ||
+          (st === "SCHEDULED" &&
+            Boolean(l.nextFollowUpAt) &&
+            new Date(l.nextFollowUpAt!).getTime() <= Date.now())
+        );
+      });
+    }
+
+    if (stageFilter === "COLD") {
+      base = base.filter((l) => isColdLead(optimisticStatuses[l.id] ?? l.status, l.updatedAt));
+    } else if (stageFilter === "UNPAID") {
+      base = base.filter((l) =>
+        isUnpaidOrder(optimisticStatuses[l.id] ?? l.status, l.paymentStatus, l.agreedPrice)
+      );
+    } else if (stageFilter !== "ALL") {
+      base = base.filter((l) => (optimisticStatuses[l.id] ?? l.status) === stageFilter);
+    }
     if (!q) return base;
     return base.filter((l) =>
       `${l.name} ${l.phone ?? ""} ${l.refCode ?? ""} ${l.deviceType} ${l.serviceName} ${l.complaint}`
         .toLowerCase()
         .includes(q)
     );
-  }, [leads, tab, search]);
+  }, [leads, tab, search, optimisticStatuses, stageFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredLeads.length / PAGE_SIZE));
   const pagedLeads = filteredLeads.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -275,10 +325,13 @@ export function DashboardDataTable({
           <button
             type="button"
             role="tab"
-            aria-selected={tab === "all"}
-            onClick={() => setTab("all")}
+            aria-selected={tab === "all" && stageFilter === "ALL"}
+            onClick={() => {
+              setTab("all");
+              onStageFilterChange?.("ALL");
+            }}
             className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs transition-colors ${
-              tab === "all"
+              tab === "all" && stageFilter === "ALL"
                 ? "bg-white font-semibold text-[#0b1220] shadow-2xs"
                 : "font-medium text-slate-600 hover:text-[#0b1220]"
             }`}
@@ -293,7 +346,10 @@ export function DashboardDataTable({
             type="button"
             role="tab"
             aria-selected={tab === "due"}
-            onClick={() => setTab("due")}
+            onClick={() => {
+              setTab("due");
+              onStageFilterChange?.("ALL");
+            }}
             className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs transition-colors ${
               tab === "due"
                 ? "bg-white font-semibold text-[#0b1220] shadow-2xs"
@@ -438,12 +494,30 @@ export function DashboardDataTable({
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {pagedLeads.map((lead) => {
-                    const validWa = lead.phone && isValidWhatsappNumber(lead.phone);
-                    const waUrl = validWa
-                      ? `https://wa.me/${normalizePhone(lead.phone!)}?text=${encodeURIComponent(
-                          `Halo ${lead.name}, saya dari TechFixSoftware menindaklanjuti konsultasi untuk ${lead.deviceType}.`
-                        )}`
-                      : null;
+                    const effectiveStatus = (optimisticStatuses[lead.id] ??
+                      lead.status) as LeadStatusKey;
+                    const statusMeta = getLeadStatusMeta(effectiveStatus);
+                    const cold = isColdLead(effectiveStatus, lead.updatedAt);
+                    const unpaid = isUnpaidOrder(
+                      effectiveStatus,
+                      lead.paymentStatus,
+                      lead.agreedPrice
+                    );
+                    const remaining = getRemainingBalance(
+                      lead.agreedPrice,
+                      lead.paidAmount,
+                      lead.paymentStatus
+                    );
+                    const waUrl = buildStatusAwareWaUrl({
+                      name: lead.name,
+                      phone: lead.phone,
+                      deviceType: lead.deviceType,
+                      status: effectiveStatus,
+                      agreedPrice: lead.agreedPrice,
+                      paidAmount: lead.paidAmount,
+                      paymentStatus: lead.paymentStatus,
+                      serviceMode: lead.serviceMode,
+                    });
 
                     return (
                       <tr
@@ -467,6 +541,11 @@ export function DashboardDataTable({
                                 {LEAD_SOURCE_META[lead.source as LeadSourceValue].shortLabel}
                               </span>
                             )}
+                            {cold && (
+                              <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                                &gt;24j dingin
+                              </span>
+                            )}
                           </div>
                           <div className="font-mono text-[11px] text-slate-500">
                             {lead.phone || (lead.refCode ? `Ref: ${lead.refCode}` : "—")}
@@ -479,18 +558,49 @@ export function DashboardDataTable({
                           </div>
                           <div
                             className="max-w-[260px] truncate text-[11px] text-slate-500"
-                            title={lead.complaint}
+                            title={lead.adminNote || lead.complaint}
                           >
-                            {lead.complaint}
+                            {lead.adminNote ? `📝 ${lead.adminNote}` : lead.complaint}
                           </div>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3">
-                          <StatusPill status={lead.status} />
+                          <div className="flex items-center gap-1.5">
+                            <select
+                              aria-label={`Ubah status ${lead.name}`}
+                              disabled={inlineUpdatingId === lead.id}
+                              value={effectiveStatus}
+                              onChange={(e) =>
+                                void handleInlineStatusChange(
+                                  lead.id,
+                                  e.target.value as LeadStatusKey
+                                )
+                              }
+                              className={`h-7 cursor-pointer rounded-full border px-2.5 text-[11px] font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-[#0f766e]/25 disabled:opacity-60 ${statusMeta.selectClass}`}
+                            >
+                              {LEAD_STATUS_ORDER.map((st) => (
+                                <option key={st} value={st} className="bg-white text-[#0b1220]">
+                                  {LEAD_STATUS_META[st].label}
+                                </option>
+                              ))}
+                            </select>
+                            {inlineUpdatingId === lead.id && (
+                              <IconLoader2 className="h-3.5 w-3.5 animate-spin text-slate-400" />
+                            )}
+                          </div>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold text-[#0b1220] tabular-nums">
-                          {lead.agreedPrice && lead.agreedPrice > 0
-                            ? formatRupiah(lead.agreedPrice)
-                            : "—"}
+                          <div>
+                            {lead.agreedPrice && lead.agreedPrice > 0
+                              ? formatRupiah(lead.agreedPrice)
+                              : "—"}
+                          </div>
+                          {unpaid && remaining > 0 && (
+                            <div className="text-[10px] font-semibold text-rose-600">
+                              {lead.paymentStatus === "DP"
+                                ? `DP · sisa ${formatRupiah(remaining)}`
+                                : "Belum lunas"}
+                            </div>
+                          )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-slate-500">
                           {formatShortDate(lead.createdAt)}
@@ -503,17 +613,18 @@ export function DashboardDataTable({
                               className="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border border-slate-200 bg-white px-2.5 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-50"
                             >
                               <IconEdit className="h-3.5 w-3.5 text-slate-500" />
-                              <span>Ubah</span>
+                              <span>Atur</span>
                             </button>
                             {waUrl && (
                               <a
                                 href={waUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                title={`Follow-up WA otomatis (${statusMeta.label})`}
                                 className="inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-md bg-emerald-600 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-emerald-700"
                               >
                                 <IconBrandWhatsapp className="h-3.5 w-3.5" />
-                                <span>WA</span>
+                                <span>Follow-Up</span>
                               </a>
                             )}
                           </div>
@@ -837,18 +948,32 @@ export function DashboardDataTable({
                   onChange={(e) => setEditStatus(e.target.value)}
                   className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-[#0b1220] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-[#0d9488]/20"
                 >
-                  <option value="INQUIRY">INQUIRY (Tanya / Klik WA)</option>
-                  <option value="NEW">NEW (Baru Masuk)</option>
-                  <option value="CONTACTED">CONTACTED (Sudah Dihubungi)</option>
-                  <option value="SCHEDULED">SCHEDULED (Terjadwal)</option>
-                  <option value="DONE">DONE (Selesai — masuk Omzet)</option>
-                  <option value="CANCELLED">CANCELLED (Batal)</option>
+                  {LEAD_STATUS_ORDER.map((st) => (
+                    <option key={st} value={st}>
+                      {LEAD_STATUS_META[st].label} — {LEAD_STATUS_META[st].description}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               <div>
+                <label htmlFor="qe-device" className="block text-xs font-semibold text-slate-700">
+                  Tipe HP / Perangkat
+                </label>
+                <input
+                  id="qe-device"
+                  type="text"
+                  disabled={savingEdit}
+                  value={editDeviceType}
+                  onChange={(e) => setEditDeviceType(e.target.value)}
+                  placeholder="Contoh: Poco X3 Pro / Samsung A54"
+                  className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-[#0b1220] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-[#0d9488]/20"
+                />
+              </div>
+
+              <div>
                 <label htmlFor="qe-price" className="block text-xs font-semibold text-slate-700">
-                  Harga Deal (Rp)
+                  Estimasi / Harga Deal (Rp)
                 </label>
                 <input
                   id="qe-price"
@@ -861,11 +986,75 @@ export function DashboardDataTable({
                   placeholder="75000"
                   className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-[#0b1220] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-[#0d9488]/20"
                 />
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {QUICK_PRICE_PRESETS.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setEditPrice(String(preset))}
+                      className="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 hover:border-[#0f766e] hover:bg-teal-50 hover:text-[#0f766e]"
+                    >
+                      {preset / 1000}rb
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="qe-pay-status" className="block text-xs font-semibold text-slate-700">
+                    Status Pembayaran
+                  </label>
+                  <select
+                    id="qe-pay-status"
+                    disabled={savingEdit}
+                    value={editPaymentStatus}
+                    onChange={(e) =>
+                      setEditPaymentStatus(e.target.value as "UNPAID" | "DP" | "PAID")
+                    }
+                    className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-[#0b1220] focus:border-[#0d9488] focus:outline-none"
+                  >
+                    <option value="UNPAID">Belum Bayar</option>
+                    <option value="DP">DP (Uang Muka)</option>
+                    <option value="PAID">Lunas</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="qe-paid" className="block text-xs font-semibold text-slate-700">
+                    Nominal Dibayar (Rp)
+                  </label>
+                  <input
+                    id="qe-paid"
+                    type="number"
+                    min={0}
+                    step={5000}
+                    disabled={savingEdit}
+                    value={editPaidAmount}
+                    onChange={(e) => setEditPaidAmount(e.target.value)}
+                    placeholder="0"
+                    className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs text-[#0b1220] focus:border-[#0d9488] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="qe-followup" className="block text-xs font-semibold text-slate-700">
+                  Jadwal Follow-Up (Opsional)
+                </label>
+                <input
+                  id="qe-followup"
+                  type="datetime-local"
+                  disabled={savingEdit}
+                  value={editFollowUp}
+                  onChange={(e) => setEditFollowUp(e.target.value)}
+                  className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs text-[#0b1220] focus:border-[#0d9488] focus:outline-none"
+                />
               </div>
 
               <div>
                 <label htmlFor="qe-note" className="block text-xs font-semibold text-slate-700">
-                  Catatan Internal
+                  Catatan Analisa / Negosiasi
                 </label>
                 <textarea
                   id="qe-note"
@@ -873,7 +1062,7 @@ export function DashboardDataTable({
                   disabled={savingEdit}
                   value={editNote}
                   onChange={(e) => setEditNote(e.target.value)}
-                  placeholder="Catatan pengerjaan, metode remote, atau status pembayaran..."
+                  placeholder="Contoh: Lagi nego 120rb, tunggu customer kirim foto layar fastboot..."
                   className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-[#0b1220] focus:border-[#0d9488] focus:outline-none focus:ring-2 focus:ring-[#0d9488]/20"
                 />
               </div>

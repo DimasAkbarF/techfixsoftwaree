@@ -199,7 +199,12 @@ export async function PATCH(
   if (data.status !== undefined) {
     updateData.status = data.status;
 
-    if (data.status === LeadStatus.CONTACTED && !existingLead.contactedAt) {
+    if (
+      (data.status === LeadStatus.CONTACTED ||
+        data.status === LeadStatus.ANALYSING ||
+        data.status === LeadStatus.NEGOTIATING) &&
+      !existingLead.contactedAt
+    ) {
       updateData.contactedAt = new Date();
     }
 
