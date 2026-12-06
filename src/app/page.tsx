@@ -141,7 +141,7 @@ export default async function Home() {
         {/* =================================================================
             BAND 1–2: Full-Bleed Dark Photo Hero (computer-repair-128)
             ================================================================= */}
-        <section className="page-hero-dark relative min-h-[640px] pt-32 pb-40 lg:min-h-[720px] lg:pt-40 lg:pb-48">
+        <section className="page-hero-dark relative min-h-[560px] pt-28 pb-32 lg:min-h-[720px] lg:pt-40 lg:pb-48">
           <div className="absolute inset-0 z-0" aria-hidden="true">
             <Image
               src="/images/redesign/hero-android-lab.jpg"
@@ -198,7 +198,7 @@ export default async function Home() {
           <div className="mx-auto max-w-[1200px] px-4 lg:px-8">
             {/* Overlapping 4-Card Strip (-01 to -04) */}
             {heroStripServices.length > 0 && (
-              <div className="relative z-20 -mt-28 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:-mt-32 lg:grid-cols-4">
+              <div className="relative z-20 -mt-20 grid grid-cols-1 gap-4 sm:-mt-24 sm:grid-cols-2 sm:gap-5 lg:-mt-32 lg:grid-cols-4">
                 {heroStripServices.map((srv, idx) => (
                   <Reveal key={srv.id} delay={idx * 80} className="h-full">
                     <Link
@@ -208,7 +208,7 @@ export default async function Home() {
                     >
                       <div>
                         <span className="font-mono text-xs font-semibold text-[#5B6576]">
-                          &mdash; {String(idx + 1).padStart(2, "0")}
+                          {String(idx + 1).padStart(2, "0")}
                         </span>
                         <h2 className="mt-3 font-heading text-lg font-bold leading-snug text-[#0B1220] transition-colors group-hover:text-[#0F766E]">
                           {srv.name}
@@ -278,7 +278,7 @@ export default async function Home() {
           <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-12 px-4 lg:grid-cols-12 lg:gap-16 lg:px-8">
             <div className="lg:col-span-6">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E]">
-                Tentang Kami &middot; Spesialis Software
+                Tentang Kami
               </p>
               <h2 className="mt-3 font-heading text-3xl font-bold leading-tight tracking-[-0.02em] text-[#0B1220] sm:text-4xl">
                 Apa yang Kami Tawarkan
@@ -679,11 +679,8 @@ export default async function Home() {
             ================================================================= */}
         <section id="konsultasi" className="band-navy overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="px-4 py-16 sm:px-8 lg:col-span-6 lg:py-20 lg:pl-[max(2rem,calc((100vw-1200px)/2+2rem))] lg:pr-12">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
-                Dukungan Remote 08.00 – 22.00 WIB
-              </p>
-              <h2 className="mt-3 font-heading text-3xl font-bold leading-tight text-white sm:text-4xl">
+            <div className="px-4 py-12 sm:px-8 sm:py-16 lg:col-span-6 lg:py-20 lg:pl-[max(2rem,calc((100vw-1200px)/2+2rem))] lg:pr-12">
+              <h2 className="font-heading text-2xl font-bold leading-tight text-white sm:text-4xl">
                 Ceritakan Kendala HP Android Anda
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/75">
@@ -691,7 +688,7 @@ export default async function Home() {
                 untuk pengecekan awal gratis.
               </p>
 
-              <div className="mt-7">
+              <div className="mt-6 sm:mt-7">
                 <ConsultationForm
                   variant="dark"
                   whatsappConfigured={whatsappConfigured}
@@ -700,7 +697,7 @@ export default async function Home() {
               </div>
             </div>
 
-            <div className="relative min-h-[320px] lg:col-span-6 lg:min-h-full">
+            <div className="relative hidden min-h-[320px] lg:col-span-6 lg:block lg:min-h-full">
               <Image
                 src="/images/redesign/hero-android-lab.jpg"
                 alt="Konsultasi teknis perbaikan software Android TechFixSoftware"

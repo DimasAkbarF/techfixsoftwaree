@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconArrowRight, IconBrandTiktok, IconClock, IconMapPin } from "@tabler/icons-react";
+import { IconArrowRight, IconBrandTiktok } from "@tabler/icons-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { ChatAssistantLazy } from "@/components/public/chat-assistant-lazy";
 import { PromoPopup } from "@/components/public/promo-popup";
@@ -30,9 +30,9 @@ export async function PublicFooter() {
   return (
     <>
       <footer className="public-footer">
-        <div className="mx-auto max-w-[1200px] px-4 pt-16 pb-10 lg:px-8 lg:pt-20">
+        <div className="mx-auto max-w-[1200px] px-4 pt-12 pb-8 lg:px-8 lg:pt-20 lg:pb-10">
           {/* Top 3-Zone Grid (computer-repair-128 signature accent footer) */}
-          <div className="grid grid-cols-1 gap-10 pb-12 lg:grid-cols-12 lg:gap-8">
+          <div className="grid grid-cols-1 gap-8 pb-10 lg:grid-cols-12 lg:gap-8 lg:pb-12">
             {/* Zone 1: Brand & Pitch */}
             <div className="lg:col-span-4">
               <Link href="/" className="inline-block">
@@ -55,7 +55,7 @@ export async function PublicFooter() {
               </div>
             </div>
 
-            {/* Zone 2: Horizontal Primary Nav + Operational Info */}
+            {/* Zone 2: Horizontal Primary Nav */}
             <div className="lg:col-span-5">
               <nav aria-label="Navigasi footer utama" className="flex flex-wrap gap-x-6 gap-y-2.5">
                 {PRIMARY_LINKS.map((item) => (
@@ -69,27 +69,6 @@ export async function PublicFooter() {
                   </Link>
                 ))}
               </nav>
-
-              <div className="mt-7 grid grid-cols-1 gap-4 border-t border-white/20 pt-6 text-sm text-white/90 sm:grid-cols-2">
-                <div className="flex items-start gap-2.5">
-                  <IconMapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/80" />
-                  <div>
-                    <p className="font-semibold text-white">Cakupan Layanan</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-white/80">
-                      Remote se-Indonesia (AnyDesk / UltraViewer) &amp; area Rangkasbitung.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <IconClock className="mt-0.5 h-4 w-4 shrink-0 text-white/80" />
-                  <div>
-                    <p className="font-semibold text-white">Jam Operasional</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-white/80">
-                      Setiap hari, 08.00 – 22.00 WIB. Biaya mulai Rp50.000.
-                    </p>
-                  </div>
-                </div>
-              </div>
             </div>
 
             {/* Zone 3: Quick Consultation CTA */}

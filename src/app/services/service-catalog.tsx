@@ -44,7 +44,7 @@ export function ServiceList({ services }: { services: CatalogService[] }) {
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs font-semibold text-[#5B6576]">
-                &mdash; {String(idx + 1).padStart(2, "0")}
+                {String(idx + 1).padStart(2, "0")}
               </span>
               <span className="rounded-full border border-[#0F766E]/35 bg-[#F0FDFA] px-3 py-0.5 text-xs font-semibold text-[#0F766E]">
                 {service.category}
