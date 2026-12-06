@@ -137,6 +137,9 @@ export async function POST(request: NextRequest) {
           mode: "LIVE_CS",
           status: "OPEN",
           unreadByAdmin: 1,
+          waitingAdminSince: now,
+          escalationCount: 0,
+          waFallbackSentAt: null,
           lastMessageAt: now,
           messages: {
             create: [
@@ -162,6 +165,7 @@ export async function POST(request: NextRequest) {
           mode: "LIVE_CS",
           status: "OPEN",
           unreadByAdmin: { increment: 1 },
+          waitingAdminSince: session.waitingAdminSince ?? now,
           lastMessageAt: now,
         },
       });

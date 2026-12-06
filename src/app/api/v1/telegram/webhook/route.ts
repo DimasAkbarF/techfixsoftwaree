@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  processTelegramCallbackQuery,
   processTelegramIncomingMessage,
   verifyTelegramWebhookSecret,
+  type TelegramCallbackQuery,
   type TelegramIncomingMessage,
 } from "@/lib/telegram-chat";
 
@@ -9,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 interface TelegramUpdate {
   message?: TelegramIncomingMessage;
+  callback_query?: TelegramCallbackQuery;
 }
 
 export async function POST(request: NextRequest) {
@@ -37,7 +40,12 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    await processTelegramIncomingMessage(update.message);
+    if (update.message) {
+      await processTelegramIncomingMessage(update.message);
+    }
+    if (update.callback_query) {
+      await processTelegramCallbackQuery(update.callback_query);
+    }
   } catch (error) {
     console.error("Error memproses Telegram webhook:", error);
   }

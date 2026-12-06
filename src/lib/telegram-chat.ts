@@ -170,6 +170,177 @@ export async function sendTelegramFeedback(
   }
 }
 
+export interface EscalationTelegramAlertInput {
+  sessionId: string;
+  shortCode: string;
+  customerName: string;
+  customerPhone?: string | null;
+  lastMessageText?: string | null;
+  waitedSec: number;
+  attempt: number;
+  maxAttempts: number;
+  voiceCallTriggered?: boolean;
+}
+
+/**
+ * Mengirim peringatan urgent ke Telegram dengan tombol inline untuk mematikan alarm/eskalasi.
+ */
+export async function sendTelegramEscalationAlert(
+  input: EscalationTelegramAlertInput
+): Promise<boolean> {
+  const cfg = getTelegramConfig();
+  if (!cfg) return false;
+
+  const safeCode = escapeTelegramHtml(input.shortCode);
+  const safeName = escapeTelegramHtml(input.customerName || "Pengunjung");
+  const safePhone = input.customerPhone ? escapeTelegramHtml(input.customerPhone) : null;
+  const safeMsg = input.lastMessageText
+    ? escapeTelegramHtml(input.lastMessageText.slice(0, 200))
+    : null;
+
+  const minutes = Math.floor(input.waitedSec / 60);
+  const seconds = input.waitedSec % 60;
+  const waitLabel =
+    minutes > 0
+      ? seconds > 0
+        ? `${minutes} menit ${seconds} detik`
+        : `${minutes} menit`
+      : `${seconds} detik`;
+
+  const header =
+    input.attempt <= 1
+      ? `🚨 <b>PANGGILAN LIVE CHAT [#${safeCode}]</b>`
+      : `🔔 <b>DERING #${input.attempt}/${input.maxAttempts} — LIVE CHAT [#${safeCode}]</b>`;
+
+  const lines = [
+    header,
+    `👤 <b>${safeName}</b>${safePhone ? ` · 📱 <code>${safePhone}</code>` : ""}`,
+    `⏱ Menunggu <b>${waitLabel}</b> belum dibalas!`,
+    safeMsg ? `\n"${safeMsg}"` : null,
+    input.voiceCallTriggered
+      ? `\n📞 <i>Voice call Telegram (CallMeBot) sedang dipanggil ke HP Anda.</i>`
+      : null,
+    `\n↩️ <i>Balas pesan customer di atas atau ketik <code>/balas ${safeCode} pesan</code>.</i>`,
+  ].filter((line): line is string => line !== null);
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+  const inlineButtons: Array<{ text: string; callback_data?: string; url?: string }> = [
+    {
+      text: "✅ Saya Ambil / Matikan Alarm",
+      callback_data: `ack_call:${input.sessionId}`,
+    },
+  ];
+  if (siteUrl && /^https:\/\//i.test(siteUrl)) {
+    inlineButtons.push({
+      text: "🔗 Buka Inbox Admin",
+      url: `${siteUrl}/admin/chats?session=${encodeURIComponent(input.sessionId)}`,
+    });
+  }
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${cfg.token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: cfg.chatId,
+        text: lines.join("\n"),
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        reply_markup: {
+          inline_keyboard: [inlineButtons],
+        },
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+    return res.ok;
+  } catch (error) {
+    console.error("Gagal mengirim escalation alert ke Telegram:", error);
+    return false;
+  }
+}
+
+export async function answerTelegramCallbackQuery(
+  callbackQueryId: string,
+  text: string
+): Promise<void> {
+  const cfg = getTelegramConfig();
+  if (!cfg) return;
+
+  try {
+    await fetch(`https://api.telegram.org/bot${cfg.token}/answerCallbackQuery`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        callback_query_id: callbackQueryId,
+        text,
+        show_alert: false,
+      }),
+      signal: AbortSignal.timeout(3000),
+    });
+  } catch {
+    // Silent fail
+  }
+}
+
+export interface TelegramCallbackQuery {
+  id?: string;
+  data?: string;
+  message?: {
+    message_id?: number;
+    chat?: {
+      id?: number;
+    };
+  };
+}
+
+export async function processTelegramCallbackQuery(
+  cb: TelegramCallbackQuery | undefined
+): Promise<void> {
+  if (!cb?.id || !cb.data) return;
+  const chatId = cb.message?.chat?.id;
+  if (!isAuthorizedTelegramChat(chatId)) return;
+
+  if (cb.data.startsWith("ack_call:")) {
+    const sessionId = cb.data.slice("ack_call:".length).trim();
+    if (!sessionId) {
+      await answerTelegramCallbackQuery(cb.id, "Sesi tidak valid.");
+      return;
+    }
+
+    if (sessionId === "test") {
+      await answerTelegramCallbackQuery(cb.id, "✅ Tes alarm berhasil dimatikan!");
+      return;
+    }
+
+    try {
+      const updated = await prisma.chatSession.updateMany({
+        where: { id: sessionId },
+        data: {
+          waitingAdminSince: null,
+          escalationCount: 0,
+          lastEscalatedAt: null,
+          waFallbackSentAt: null,
+        },
+      });
+
+      if (updated.count > 0) {
+        await answerTelegramCallbackQuery(
+          cb.id,
+          "✅ Alarm dimatikan! Silakan balas chat customer."
+        );
+        if (cb.message?.message_id) {
+          await reactTelegramMessage(chatId!, cb.message.message_id, "👍");
+        }
+      } else {
+        await answerTelegramCallbackQuery(cb.id, "Sesi chat sudah berakhir atau ditutup.");
+      }
+    } catch (error) {
+      console.error("Gagal memproses ack_call Telegram:", error);
+      await answerTelegramCallbackQuery(cb.id, "Gagal mematikan alarm.");
+    }
+  }
+}
+
 export interface TelegramIncomingMessage {
   message_id?: number;
   text?: string;
@@ -362,6 +533,10 @@ export async function processTelegramIncomingMessage(
         data: {
           status: "CLOSED",
           unreadByAdmin: 0,
+          waitingAdminSince: null,
+          escalationCount: 0,
+          lastEscalatedAt: null,
+          waFallbackSentAt: null,
           lastMessageAt: new Date(),
         },
       }),
@@ -400,6 +575,10 @@ export async function processTelegramIncomingMessage(
         status: "OPEN",
         unreadByAdmin: 0,
         adminTypingUntil: null,
+        waitingAdminSince: null,
+        escalationCount: 0,
+        lastEscalatedAt: null,
+        waFallbackSentAt: null,
         lastMessageAt: new Date(),
       },
     }),
@@ -446,7 +625,7 @@ export async function syncTelegramUpdatesIfLocal(): Promise<void> {
     const url = new URL(`https://api.telegram.org/bot${cfg.token}/getUpdates`);
     url.searchParams.set("timeout", "0");
     url.searchParams.set("limit", "20");
-    url.searchParams.set("allowed_updates", JSON.stringify(["message"]));
+    url.searchParams.set("allowed_updates", JSON.stringify(["message", "callback_query"]));
     if (localSyncState.offset > 0) {
       url.searchParams.set("offset", String(localSyncState.offset));
     }
@@ -469,6 +648,7 @@ export async function syncTelegramUpdatesIfLocal(): Promise<void> {
       result?: Array<{
         update_id: number;
         message?: TelegramIncomingMessage;
+        callback_query?: TelegramCallbackQuery;
       }>;
     };
 
@@ -477,7 +657,12 @@ export async function syncTelegramUpdatesIfLocal(): Promise<void> {
     }
 
     for (const update of payload.result) {
-      await processTelegramIncomingMessage(update.message);
+      if (update.message) {
+        await processTelegramIncomingMessage(update.message);
+      }
+      if (update.callback_query) {
+        await processTelegramCallbackQuery(update.callback_query);
+      }
       if (update.update_id >= localSyncState.offset) {
         localSyncState.offset = update.update_id + 1;
       }

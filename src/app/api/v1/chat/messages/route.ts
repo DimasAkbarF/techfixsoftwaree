@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
 import {
@@ -9,6 +9,7 @@ import {
   sendCustomerMessageToTelegram,
   syncTelegramUpdatesIfLocal,
 } from "@/lib/telegram-chat";
+import { checkAndEscalateChatSession } from "@/lib/chat-escalation";
 import { syncChatSessionToLead } from "@/lib/lead-capture";
 
 export const dynamic = "force-dynamic";
@@ -82,6 +83,9 @@ export async function GET(request: NextRequest) {
         status: true,
         mode: true,
         adminTypingUntil: true,
+        waitingAdminSince: true,
+        escalationCount: true,
+        waFallbackSentAt: true,
         lastMessageAt: true,
       },
     });
@@ -109,6 +113,19 @@ export async function GET(request: NextRequest) {
         { status: 410, headers: NO_STORE_HEADERS }
       );
     }
+
+    // Evaluasi otomatis eskalasi 60 detik (CallMeBot + Telegram Urgent) & 180 detik (saran WA)
+    // Jalankan di background via after() agar polling customer tetap cepat (<100ms) walau CallMeBot butuh ~15 detik
+    if (session.status === "OPEN" && session.waitingAdminSince) {
+      after(async () => {
+        await checkAndEscalateChatSession(session.id);
+      });
+    }
+
+    const escalationState = {
+      escalated: session.escalationCount > 0,
+      waFallback: Boolean(session.waFallbackSentAt),
+    };
 
     const messages = await prisma.chatMessage.findMany({
       where: {
@@ -140,6 +157,8 @@ export async function GET(request: NextRequest) {
           status: session.status,
           mode: session.mode,
           adminTyping,
+          escalated: escalationState.escalated,
+          waFallback: escalationState.waFallback,
           lastMessageAt: session.lastMessageAt.toISOString(),
           messages,
         },
@@ -273,6 +292,7 @@ export async function POST(request: NextRequest) {
         status: "OPEN",
         mode: "LIVE_CS",
         unreadByAdmin: { increment: 1 },
+        waitingAdminSince: session.waitingAdminSince ?? now,
         lastMessageAt: now,
       },
     });

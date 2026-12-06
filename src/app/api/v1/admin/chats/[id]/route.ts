@@ -226,6 +226,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
           status: "OPEN",
           unreadByAdmin: 0,
           adminTypingUntil: null,
+          waitingAdminSince: null,
+          escalationCount: 0,
+          lastEscalatedAt: null,
+          waFallbackSentAt: null,
           lastMessageAt: now,
         },
       }),
@@ -316,7 +320,15 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       await prisma.$transaction([
         prisma.chatSession.update({
           where: { id },
-          data: { status: "CLOSED", unreadByAdmin: 0, lastMessageAt: now },
+          data: {
+            status: "CLOSED",
+            unreadByAdmin: 0,
+            waitingAdminSince: null,
+            escalationCount: 0,
+            lastEscalatedAt: null,
+            waFallbackSentAt: null,
+            lastMessageAt: now,
+          },
         }),
         prisma.chatMessage.create({
           data: {
