@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { IconX, IconLoader2, IconAlertCircle } from "@tabler/icons-react";
 import { PAYMENT_METHOD_OPTIONS } from "@/lib/service-receipt";
+import { QUICK_PRICE_PRESETS } from "@/lib/lead-status";
 
 export interface ManualOrderServiceOption {
   id: string;
@@ -43,7 +44,9 @@ export function ManualOrderDialog({
   const [deviceType, setDeviceType] = React.useState("");
   const [serviceId, setServiceId] = React.useState("");
   const [serviceMode, setServiceMode] = React.useState<"REMOTE" | "OFFLINE">("REMOTE");
-  const [status, setStatus] = React.useState<"SCHEDULED" | "DONE" | "CONTACTED" | "NEW">("SCHEDULED");
+  const [status, setStatus] = React.useState<
+    "NEW" | "CONTACTED" | "ANALYSING" | "NEGOTIATING" | "SCHEDULED" | "DONE"
+  >("NEGOTIATING");
   const [agreedPrice, setAgreedPrice] = React.useState("");
   const [paymentStatus, setPaymentStatus] = React.useState<"UNPAID" | "DP" | "PAID">("UNPAID");
   const [paidAmount, setPaidAmount] = React.useState("");
@@ -109,7 +112,7 @@ export function ManualOrderDialog({
     setDeviceType("");
     setServiceId("");
     setServiceMode("REMOTE");
-    setStatus("SCHEDULED");
+    setStatus("NEGOTIATING");
     setAgreedPrice("");
     setPaymentStatus("UNPAID");
     setPaidAmount("");
@@ -311,20 +314,30 @@ export function ManualOrderDialog({
               disabled={submitting}
               value={status}
               onChange={(e) =>
-                setStatus(e.target.value as "SCHEDULED" | "DONE" | "CONTACTED" | "NEW")
+                setStatus(
+                  e.target.value as
+                    | "NEW"
+                    | "CONTACTED"
+                    | "ANALYSING"
+                    | "NEGOTIATING"
+                    | "SCHEDULED"
+                    | "DONE"
+                )
               }
               className={inputCls}
             >
-              <option value="SCHEDULED">SCHEDULED (Terjadwal — Pipeline)</option>
-              <option value="DONE">DONE (Selesai — masuk Omzet)</option>
-              <option value="CONTACTED">CONTACTED (Sudah Dihubungi)</option>
-              <option value="NEW">NEW (Baru Masuk)</option>
+              <option value="NEW">Baru Masuk</option>
+              <option value="CONTACTED">Sudah Dihubungi</option>
+              <option value="ANALYSING">Proses Analisa (Cek HP)</option>
+              <option value="NEGOTIATING">Negosiasi Harga</option>
+              <option value="SCHEDULED">Dijadwalkan (Deal — Pipeline)</option>
+              <option value="DONE">Selesai (Masuk Omzet)</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="mo-price" className="block text-xs font-semibold text-slate-700">
-              Harga Deal (Rp)
+              Estimasi / Harga Deal (Rp)
             </label>
             <input
               id="mo-price"
@@ -337,6 +350,18 @@ export function ManualOrderDialog({
               placeholder="75000"
               className={`${inputCls} font-mono`}
             />
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {QUICK_PRICE_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setAgreedPrice(String(preset))}
+                  className="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-700 hover:border-[#0f766e] hover:bg-teal-50 hover:text-[#0f766e]"
+                >
+                  {preset / 1000}rb
+                </button>
+              ))}
+            </div>
           </div>
 
           <div>

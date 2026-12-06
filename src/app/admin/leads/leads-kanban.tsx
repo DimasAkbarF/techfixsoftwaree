@@ -23,10 +23,10 @@ interface KanbanColumn {
 }
 
 const KANBAN_COLUMNS: KanbanColumn[] = [
-  { status: "INQUIRY", title: "Tanya / Klik", countBadgeClass: "bg-slate-100 text-slate-700" },
-  { status: "NEW", title: "Baru", countBadgeClass: "bg-rose-50 text-rose-700" },
-  { status: "CONTACTED", title: "Dihubungi", countBadgeClass: "bg-amber-50 text-amber-800" },
-  { status: "SCHEDULED", title: "Perjanjian", countBadgeClass: "bg-teal-50 text-teal-800" },
+  { status: "NEW", title: "Baru Masuk", countBadgeClass: "bg-sky-50 text-sky-700" },
+  { status: "ANALYSING", title: "Proses Analisa", countBadgeClass: "bg-violet-50 text-violet-700" },
+  { status: "NEGOTIATING", title: "Negosiasi Harga", countBadgeClass: "bg-amber-50 text-amber-800" },
+  { status: "SCHEDULED", title: "Dijadwalkan", countBadgeClass: "bg-teal-50 text-teal-800" },
   { status: "DONE", title: "Selesai", countBadgeClass: "bg-emerald-50 text-emerald-800" },
 ];
 
@@ -53,6 +53,8 @@ export function LeadsKanban({
       INQUIRY: [],
       NEW: [],
       CONTACTED: [],
+      ANALYSING: [],
+      NEGOTIATING: [],
       SCHEDULED: [],
       DONE: [],
       CANCELLED: [],
@@ -243,10 +245,12 @@ export function LeadsKanban({
                             }}
                             className="h-6 w-full rounded border border-slate-200 bg-[#f8faf9] px-1.5 text-[10px] font-medium text-slate-700 focus:border-[#0f766e] focus:outline-none"
                           >
-                            <option value="INQUIRY">Tanya / Klik</option>
-                            <option value="NEW">Baru</option>
-                            <option value="CONTACTED">Dihubungi</option>
-                            <option value="SCHEDULED">Perjanjian</option>
+                            <option value="INQUIRY">Klik WA / Tanya</option>
+                            <option value="NEW">Baru Masuk</option>
+                            <option value="CONTACTED">Sudah Dihubungi</option>
+                            <option value="ANALYSING">Proses Analisa</option>
+                            <option value="NEGOTIATING">Negosiasi Harga</option>
+                            <option value="SCHEDULED">Dijadwalkan</option>
                             <option value="DONE">Selesai</option>
                             <option value="CANCELLED">Batal</option>
                           </select>

@@ -133,10 +133,12 @@ const STATUS_CONFIG: Record<
   LeadStatus,
   { label: string; variant: "default" | "success" | "warning" | "danger" | "secondary" }
 > = {
-  INQUIRY: { label: "TANYA / KLIK", variant: "secondary" },
-  NEW: { label: "BARU (NEW)", variant: "danger" },
-  CONTACTED: { label: "DIHUBUNGI", variant: "warning" },
-  SCHEDULED: { label: "PERJANJIAN", variant: "secondary" },
+  INQUIRY: { label: "KLIK WA / TANYA", variant: "secondary" },
+  NEW: { label: "BARU MASUK", variant: "danger" },
+  CONTACTED: { label: "DIHUBUNGI", variant: "secondary" },
+  ANALYSING: { label: "PROSES ANALISA", variant: "secondary" },
+  NEGOTIATING: { label: "NEGOSIASI HARGA", variant: "warning" },
+  SCHEDULED: { label: "DIJADWALKAN", variant: "secondary" },
   DONE: { label: "SELESAI", variant: "success" },
   CANCELLED: { label: "BATAL", variant: "default" },
 };
@@ -566,10 +568,12 @@ export function LeadsManager({
 
   const statusTabs: Array<{ id: string; label: string }> = [
     { id: "ALL", label: `Semua (${metrics.countsByStatus.ALL})` },
-    { id: "INQUIRY", label: `Tanya / Klik (${metrics.countsByStatus.INQUIRY})` },
+    { id: "INQUIRY", label: `Klik WA (${metrics.countsByStatus.INQUIRY})` },
     { id: "NEW", label: `Baru (${metrics.countsByStatus.NEW})` },
     { id: "CONTACTED", label: `Dihubungi (${metrics.countsByStatus.CONTACTED})` },
-    { id: "SCHEDULED", label: `Perjanjian (${metrics.countsByStatus.SCHEDULED})` },
+    { id: "ANALYSING", label: `Analisa (${metrics.countsByStatus.ANALYSING})` },
+    { id: "NEGOTIATING", label: `Negosiasi (${metrics.countsByStatus.NEGOTIATING})` },
+    { id: "SCHEDULED", label: `Dijadwalkan (${metrics.countsByStatus.SCHEDULED})` },
     { id: "DONE", label: `Selesai (${metrics.countsByStatus.DONE})` },
     { id: "CANCELLED", label: `Batal (${metrics.countsByStatus.CANCELLED})` },
   ];

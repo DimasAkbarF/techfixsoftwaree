@@ -288,12 +288,14 @@ export function ChatLeadPanel({
                 disabled={saving}
                 className={fieldCls}
               >
-                <option value="INQUIRY">TANYA / KLIK</option>
-                <option value="NEW">BARU (NEW)</option>
-                <option value="CONTACTED">DIHUBUNGI</option>
-                <option value="SCHEDULED">PERJANJIAN</option>
-                <option value="DONE">SELESAI (DONE)</option>
-                <option value="CANCELLED">BATAL</option>
+                <option value="INQUIRY">Klik WA / Tanya</option>
+                <option value="NEW">Baru Masuk</option>
+                <option value="CONTACTED">Sudah Dihubungi</option>
+                <option value="ANALYSING">Proses Analisa</option>
+                <option value="NEGOTIATING">Negosiasi Harga</option>
+                <option value="SCHEDULED">Dijadwalkan</option>
+                <option value="DONE">Selesai</option>
+                <option value="CANCELLED">Batal</option>
               </select>
             </div>
 
