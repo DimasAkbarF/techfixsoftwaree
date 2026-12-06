@@ -12,6 +12,8 @@ enum LeadStatus {
   INQUIRY
   NEW
   CONTACTED
+  ANALYSING
+  NEGOTIATING
   SCHEDULED
   DONE
   CANCELLED
@@ -176,20 +178,26 @@ model Testimonial {
 }
 
 model SiteSetting {
-  id               String   @id @default("singleton")
-  brandName        String   @default("TechFixSoftware")
-  logoUrl          String?
-  whatsappNumber   String?
-  minPriceLabel    String   @default("mulai dari Rp50.000")
-  popupEnabled     Boolean  @default(false)
-  popupBadge       String?
-  popupTitle       String?
-  popupDescription String?
-  popupImageUrl    String?
-  popupCtaLabel    String?
-  popupCtaHref     String?
-  popupFootnote    String?
-  updatedAt        DateTime @updatedAt
+  id                String   @id @default("singleton")
+  brandName         String   @default("TechFixSoftware")
+  logoUrl           String?
+  whatsappNumber    String?
+  minPriceLabel     String   @default("mulai dari Rp50.000")
+  popupEnabled      Boolean  @default(false)
+  popupBadge        String?
+  popupTitle        String?
+  popupDescription  String?
+  popupImageUrl     String?
+  popupCtaLabel     String?
+  popupCtaHref      String?
+  popupFootnote     String?
+  chatCallEnabled   Boolean  @default(true)
+  chatCallDelaySec  Int      @default(60)
+  chatCallRepeatSec Int      @default(30)
+  chatWaFallbackSec Int      @default(180)
+  callMeBotUsername String?
+  ntfyTopic         String?
+  updatedAt         DateTime @updatedAt
 }
 
 model User {
@@ -268,24 +276,29 @@ enum ChatSender {
 }
 
 model ChatSession {
-  id               String            @id @default(cuid())
-  token            String            @unique
-  shortCode        String            @unique
-  customerName     String            @default("Pengunjung")
-  customerPhone    String?
-  pagePath         String?
-  mode             ChatMode          @default(LIVE_CS)
-  status           ChatSessionStatus @default(OPEN)
-  unreadByAdmin    Int               @default(0)
-  adminTypingUntil DateTime?
-  lastMessageAt    DateTime          @default(now())
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  id                String            @id @default(cuid())
+  token             String            @unique
+  shortCode         String            @unique
+  customerName      String            @default("Pengunjung")
+  customerPhone     String?
+  pagePath          String?
+  mode              ChatMode          @default(LIVE_CS)
+  status            ChatSessionStatus @default(OPEN)
+  unreadByAdmin     Int               @default(0)
+  adminTypingUntil  DateTime?
+  waitingAdminSince DateTime?
+  escalationCount   Int               @default(0)
+  lastEscalatedAt   DateTime?
+  waFallbackSentAt  DateTime?
+  lastMessageAt     DateTime          @default(now())
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   messages      ChatMessage[]
   lead          Lead?
 
   @@index([status, lastMessageAt])
+  @@index([status, waitingAdminSince])
   @@index([lastMessageAt])
 }
 
